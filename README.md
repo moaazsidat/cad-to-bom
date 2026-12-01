@@ -1,36 +1,68 @@
-# cad-to-bom
+<p align="center">
+  <img src="brand/logo-lockup.svg" width="560" alt="cad-to-bom logo">
+</p>
 
-A bill of materials, build checklist and cost tracker for hardware projects designed in code-CAD.
+<h1 align="center">cad-to-bom</h1>
 
-- **Off-the-shelf parts** come from a `bom.toml` file. Each part links to listings on Amazon (any country store), AliExpress or any shop you add.
+<p align="center"><b>Turn your CAD into a parts list you can buy from, with an agent doing the shopping.</b></p>
+
+<p align="center">
+  <a href="https://pypi.org/project/cad-to-bom/"><img src="https://img.shields.io/pypi/v/cad-to-bom" alt="PyPI"></a>
+  <a href="https://github.com/moaazsidat/cad-to-bom/actions/workflows/ci.yml"><img src="https://github.com/moaazsidat/cad-to-bom/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
+</p>
+
+cad-to-bom is the bill of materials, build checklist and cost tracker for hardware designed in code-CAD. Your agent designs the part with [text-to-cad](https://github.com/earthtojake/text-to-cad). cad-to-bom turns that design into a list of what to buy and print, then helps you buy it. You review the result in a local web page.
+
+## Quickstart
+
+```bash
+pip install cad-to-bom        # or: pipx install cad-to-bom / uv tool install cad-to-bom
+cad-to-bom init my-robot
+cad-to-bom serve -c my-robot --open
+```
+
+Then ask your agent to fill it in:
+
+> Read `BOM.md` and the STL exports in `my-robot/`. Write `my-robot/bom.toml` with a part for each line and specs for anything with a size or rating.
+
+> For every part with no listing, find one on amazon.ca and one on AliExpress. Record each listing with `cad-to-bom link`, with its price, pack size and stated specs. Mark cheaper substitutes as `--alt`.
+
+> Check `cad-to-bom list --listings --json`. Reject any listing whose specs don't match, and give a reason. Then tell me what's left to buy and the total in CAD.
+
+You get a checklist like this: every bought part, every printed part with a 3D preview, the listings your agent found, and the cost so far. You approve the substitutes. The rest is a click.
+
+It needs Python 3.11 or newer and has no dependencies. Try it on the example project with `cad-to-bom serve -c examples/desk-lamp --open`.
+
+## Why it works with agents
+
+- **Plain files.** What the design needs is in `bom.toml`. Progress is in `bom-state.json`. An agent can read and write both, and you can diff and commit them next to your CAD.
+- **A CLI for every action.** `link`, `verify`, `status` and `list --json` cover everything the page can do. An agent doesn't need to drive the UI.
+- **Specs are checked, not trusted.** An agent records the specs a listing states. Anything that differs from the part's specs, or that the listing doesn't state, is flagged for you. A flagged listing stays out of the total until you approve it. An agent can propose; you decide.
+- **No scraping.** cad-to-bom gives each part a search link per shop, and a browser agent (Claude in Chrome, Codex, Cursor and others) does the finding. Shops change; the tool doesn't break.
+- **CAD-aware.** It rescans your STL and 3MF exports on every load, measures them, and estimates filament weight and cost. When the agent changes the model, the BOM follows.
+
+## What it does
+
+- **Off-the-shelf parts** come from `bom.toml`. Each part links to listings on Amazon (any country store), AliExpress or any shop you add.
 - **3D printed parts** come from the STL or 3MF files your CAD exports. Each gets a 3D preview, its size, and an estimate of filament weight and cost.
 - **Alternative listings** sit next to the original. Each one is checked against the part's specs and flagged until you approve it.
 - **Costs** are shown in any currency, using daily exchange rates. Pack sizes are handled: 4 screws from a 100-pack costs the whole pack.
 - **Tracking:** each part is *to buy*, *ordered* or *have*, and can carry notes. Filter, sort and search the list.
-- **Local and plain:** it runs on your computer and has no dependencies. Your progress is a JSON file you can commit next to your design.
+- **Local:** it runs on your computer. The 3D preview loads three.js from a CDN; everything else works offline.
 
-It pairs well with [text-to-cad](https://github.com/earthtojake/text-to-cad) (build123d models built with `cadgen`): export your printed parts and point `bom.toml` at the folder. Any CAD that writes STL or 3MF works the same way.
+## For agents
 
-## Install
+If you are an agent working on a cad-to-bom project:
 
-```bash
-pip install cad-to-bom        # or: pipx install cad-to-bom / uv tool install cad-to-bom
-```
+1. Find the project: the directory with `bom.toml`. Don't edit `bom-state.json` by hand; use the CLI.
+2. See what is needed: `cad-to-bom list --listings --json` gives each item with its id, status, listings, verdicts and spec diffs. `cad-to-bom list --missing` shows parts with no listing.
+3. Get search links: `cad-to-bom search --market amazon.com` prints one per part that has no listing.
+4. Record what you find: `cad-to-bom link <id> <market> <url> --price <p> --pack <n> --spec key=value ...`. Pass `--alt` for anything that isn't exactly the specified part. Only record specs the listing states.
+5. Don't approve your own alternatives. Leave `verify ... approved` to the person unless they ask you to do it. Reject clear mismatches with `--reason`.
+6. Report with `cad-to-bom summary --currency <CUR>`.
 
-This needs Python 3.11 or newer. The 3D preview loads three.js from a CDN, so it needs internet access; everything else works offline.
-
-## Quick start
-
-```bash
-cad-to-bom init my-robot       # writes my-robot/bom.toml
-cad-to-bom serve -c my-robot --open
-```
-
-To try the example project:
-
-```bash
-cad-to-bom serve -c examples/desk-lamp --open
-```
+While `serve` is running, the page uses a small JSON API: `GET /api/project?cur=EUR` returns the full report, and `POST /api/item` with `{"id": ..., ...}` updates an item.
 
 ## bom.toml
 
