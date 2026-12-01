@@ -23,7 +23,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:var(--text-ui);line-height:var(--leading-ui);font-weight:400;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;display:flex;flex-direction:column;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 .top{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
-.brand{font-weight:600;margin-right:6px}
+.brand{font-weight:600;margin-right:6px;white-space:nowrap}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;flex-wrap:wrap}
 .seg button{border:0;background:none;padding:4px 10px;border-radius:6px;cursor:pointer;color:var(--mute);white-space:nowrap}
 .seg button:hover{color:var(--ink)}
@@ -58,8 +58,9 @@ tr.it:hover td{background:var(--hover)}
 tr.it.on td{background:var(--sel)}
 tr.it.have .nm{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--faint)}
 .st{width:34px}
-.pill{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--faint);background:var(--panel);cursor:pointer;display:grid;place-content:center;padding:0}
-.pill.ordered{border-color:var(--ord);background:conic-gradient(var(--ord) 0 50%,transparent 0)}
+td.brk{display:none}
+.pill{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--faint);background:var(--panel);cursor:pointer;display:grid;place-content:center;padding:0}
+.pill.ordered{border-color:var(--ord);background:linear-gradient(90deg,var(--ord) 50%,var(--panel) 0)}
 .pill.have{border-color:var(--acc);background:var(--acc)}
 .pill.have::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 .qty{font-family:var(--mono);font-size:var(--text-xs);color:var(--mute);white-space:nowrap;width:64px}
@@ -130,6 +131,42 @@ textarea.n{min-height:70px;resize:vertical;font-size:var(--text-ui)}
 .lft .why{width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:var(--text-xs)}
 .newslot:not(:empty),.edslot:not(:empty){border:1px dashed var(--line);border-radius:9px;padding:9px;margin-top:6px}
 code{font-family:var(--mono);font-size:var(--text-tiny)}
+/* phones: the bar scrolls sideways, each part is a card, the side panel is a bottom sheet */
+@media (max-width:640px){
+  .top{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .top::-webkit-scrollbar{display:none}
+  .seg{flex-wrap:nowrap;flex:none}.seg button{padding:6px 11px}
+  .search{flex:none;width:180px;min-width:0}.search input,.sel{padding:7px 10px}
+  .search input{padding-left:28px}.sel{flex:none}
+  .status{margin-left:0;flex:none;white-space:nowrap}
+  .list{-webkit-overflow-scrolling:touch}
+  thead{display:none}
+  table,tbody{display:block}
+  tr.grp,tr.sub{display:block}tr.grp td,tr.sub td{display:block;padding-left:12px;padding-right:12px}
+  .bar{width:56px}
+  tr.it{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 8px;padding:10px 12px 10px 42px;background:var(--panel);border-bottom:1px solid var(--line)}
+  tr.it td{display:block;padding:0;border:0;background:none!important;width:auto;min-width:0}
+  tr.it:hover,tr.it.on{background:var(--sel)}
+  tr.it.on{box-shadow:inset 3px 0 0 var(--acc)}
+  tr.it td.st{order:1;width:22px;margin-left:-30px}
+  tr.it td.qty{order:2;width:auto;padding-top:2px}
+  tr.it td.pn{order:3;flex:1 1 0}
+  tr.it td.cost{order:4;text-align:right;padding-top:2px}
+  tr.it td.brk{order:5;display:block;flex-basis:100%;height:0}
+  tr.it td.mk{order:6;flex:0 0 auto}
+  tr.it td.mk:empty{display:none}
+  tr.it td[colspan]{order:6;flex:1 1 100%}
+  tr.it td.note{order:7;flex:1 1 100%}
+  .note textarea{height:34px;min-height:34px;padding:6px 8px;border-color:var(--line)}
+  .chip,.find{padding:5px 9px 5px 5px}.find{padding:5px 10px}
+  .side.open{inset:auto 0 0 0;height:88vh;height:88dvh;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);border-left:0}
+  .side .sh{position:sticky;top:0;z-index:3;background:var(--panel)}
+  .close{font-size:20px;padding:4px 8px;margin:-4px -6px 0 0}
+  #cv{height:240px}
+  .f{grid-template-columns:1fr 1fr}
+  .f input,.f select,textarea.n,.lft .why{padding:8px 9px}
+  .btn,.vt button{padding:7px 12px}
+}
 </style>
 </head>
 <body>
@@ -193,8 +230,8 @@ function row(it){const tr=document.createElement("tr");tr.className=`it ${it.kin
     :R.markets.map(m=>`<td class="mk">${chip(it,m)}</td>`).join("");
   const c=it.cost;
   tr.innerHTML=`<td class="st"><button class="pill ${it.status}" title="${STLAB[it.status]} (click to change)"></button></td><td class="qty">${esc(it.qty)}</td>
-    <td><div class="nm">${esc(it.name)}</div><div class="ds">${esc(it.notes)}</div></td>${mid}
-    <td class="cost r">${c?.line!=null?(c.approx?"≈":"")+money(c.line):"—"}${c?.packs>1?`<small>${c.packs} packs</small>`:""}</td>
+    <td class="pn"><div class="nm">${esc(it.name)}</div><div class="ds">${esc(it.notes)}</div></td>${mid}
+    <td class="brk"></td><td class="cost r">${c?.line!=null?(c.approx?"≈":"")+money(c.line):"—"}${c?.packs>1?`<small>${c.packs} packs</small>`:""}</td>
     <td class="note"><textarea placeholder="Add a note" aria-label="Note">${esc(it.note)}</textarea></td>`;
   tr.querySelector(".pill").onclick=e=>{e.stopPropagation();post(it.id,{status:NEXT[it.status]});};
   tr.querySelectorAll("a").forEach(a=>a.onclick=e=>e.stopPropagation());
