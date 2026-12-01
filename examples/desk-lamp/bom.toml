@@ -1,0 +1,79 @@
+# Example project: a small desk lamp. Run:  cad-to-bom serve -c examples/desk-lamp
+# The listing URLs below point at example.com: they are placeholders to show the fields, not real products.
+title = "Desk lamp"
+currency = "USD"
+markets = ["amazon.com", "amazon.co.uk", "aliexpress"]
+
+[[sections]]
+id = "base"
+title = "Base"
+
+[[sections]]
+id = "head"
+title = "Head"
+
+[[parts]]
+section = "base"
+qty = 4
+name = "M3 x 10 socket head screw"
+search = "M3 x 10 socket head cap screw stainless"
+specs = { thread = "M3", length_mm = 10, head = "socket" }
+
+  [[parts.links]]
+  market = "amazon.com"
+  url = "https://example.com/m3x10-socket-100pk"
+  price = 8.99
+  pack = 100
+  specs = { thread = "M3", length_mm = 10, head = "socket" }
+
+  [[parts.links]]
+  market = "aliexpress"
+  role = "alt"
+  url = "https://example.com/m3x12-button-50pk"
+  price = 2.10
+  pack = 50
+  from = true
+  specs = { thread = "M3", length_mm = 12, head = "button" }   # differs: flagged for review
+
+[[parts]]
+section = "base"
+qty = 4
+name = "Rubber foot, 12 mm"
+specs = { diameter_mm = 12 }
+
+[[parts]]
+section = "head"
+qty = 1
+name = "LED module, 5 V, 3 W"
+specs = { voltage_v = 5, power_w = 3 }
+
+  [[parts.links]]
+  market = "amazon.co.uk"
+  url = "https://example.com/led-5v-3w"
+  price = 6.50
+  currency = "GBP"
+  specs = { voltage_v = 5, power_w = 3 }
+
+[[parts]]
+section = "head"
+qty = "1 m"
+name = "2-core cable, 0.5 mm²"
+
+# 3D printed parts: STL or 3MF exported from your CAD. cable_clip_x3.stl counts as 3 copies.
+[[printed]]
+section = "base"
+paths = ["STL/base_plate.stl", "STL/arm.stl"]
+material = "PETG"
+
+[[printed]]
+section = "head"
+paths = ["STL/cable_clip*.stl"]
+material = "PLA"
+
+[printing]
+price_per_kg = { PLA = 20, PETG = 22 }
+fill = 0.5
+
+[fx]
+# rates per USD, used when offline (and overriding fetched rates if set); delete to rely on fetched rates
+# rates = { CAD = 1.40, GBP = 0.79, EUR = 0.92 }

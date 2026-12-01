@@ -1,0 +1,239 @@
+"""cad-to-bom command line."""
+import argparse
+import json
+import pathlib
+import re
+import sys
+import webbrowser
+
+from . import __version__
+from .project import STATUSES, Project, slug
+
+TEMPLATE = '''# cad-to-bom project. Paths are relative to this file.
+title = "My project"
+currency = "USD"                          # the currency costs are shown in (switchable on the page)
+markets = ["amazon.com", "aliexpress"]    # amazon.ca, amazon.co.uk, amazon.de, ... or a table, see the README
+
+[[sections]]
+id = "frame"
+title = "Frame"
+
+# Off-the-shelf parts
+[[parts]]
+section = "frame"
+qty = 8
+name = "M3 x 10 socket head screw"
+notes = "A2 stainless"
+specs = { thread = "M3", length_mm = 10, head = "socket" }   # optional: listings are checked against these
+
+# 3D printed parts: mesh files exported from your CAD (e.g. text-to-cad: cadgen export <id> STL/part.stl).
+# A file named part_x4.stl counts as 4 copies.
+[[printed]]
+section = "frame"
+paths = ["STL/*.stl", "3MF/*.3mf"]
+material = "PETG"
+
+[printing]
+price_per_kg = 25                         # in `currency` unless printing.currency is set
+fill = 0.6                                # printed mass as a fraction of solid (walls + infill), for estimates
+'''
+
+
+def _project(a):
+    p = pathlib.Path(a.config)
+    if p.is_dir():
+        p = p / "bom.toml"
+    if not p.is_file():
+        sys.exit(f"cad-to-bom: no {p} (run `cad-to-bom init` to make one)")
+    return Project(p, offline=getattr(a, "offline", False))
+
+
+def _money(v, cur):
+    return "-" if v is None else f"{v:,.2f} {cur}"
+
+
+def cmd_init(a):
+    p = pathlib.Path(a.dir) / "bom.toml"
+    if p.exists():
+        sys.exit(f"cad-to-bom: {p} exists")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(TEMPLATE)
+    print(f"wrote {p}; edit it, then: cad-to-bom serve {p}")
+
+
+def cmd_serve(a):
+    from .server import serve
+    pr = _project(a)
+    if a.open:
+        webbrowser.open(f"http://{a.host}:{a.port}/")
+    serve(pr, a.host, a.port)
+
+
+def cmd_list(a):
+    r = _project(a).report(a.currency)
+    if a.json:
+        return print(json.dumps(r, indent=1, ensure_ascii=False))
+    cur = r["currency"]
+    for d in r["items"]:
+        if a.missing and (d["kind"] != "bought" or d["listings"]):
+            continue
+        c = (d["cost"] or {}).get("line")
+        flag = " !review" if d.get("flags", {}).get("review") else ""
+        print(f"{d['status']:8} {str(d['qty']):>6}  {d['name'][:60]:60} {_money(c, cur):>14}  {d['id']}{flag}")
+        if a.listings:
+            for l in d.get("listings", []):
+                diffs = ", ".join(f"{x['key']}: want {x['want']}, got {x['got'] if x['got'] is not None else '?'}" for x in l["diffs"])
+                print(f"{'':17}{l['id']:6} {l['market']:14} {l['role']:8} {l['verdict']:10} {_money(l['unit'], cur):>12}/ea  "
+                      f"{l.get('url', '')}" + (f"\n{'':24}diff: {diffs}" if diffs else ""))
+
+
+def cmd_summary(a):
+    r = _project(a).report(a.currency)
+    cur, t = r["currency"], r["totals"]
+    titles = {s["id"]: s["title"] for s in r["sections"]}
+    n = len(r["items"])
+    have = sum(d["status"] == "have" for d in r["items"])
+    print(f"{r['title']}: {have} / {n} parts in hand")
+    for sid, s in t["sections"].items():
+        print(f"  {titles.get(sid, sid)[:40]:40} {_money(s['all'], cur):>14}   have {_money(s['have'], cur)}")
+    print(f"  {'Total':40} {_money(t['all'], cur):>14}   have {_money(t['have'], cur)}, ordered {_money(t['ordered'], cur)}, "
+          f"to buy {_money(t['todo'], cur)}")
+    if t["unpriced"]:
+        print(f"  {t['unpriced']} parts have no price yet (cad-to-bom list --missing)")
+    print(f"  rates: {r['fx']['source']} {r['fx']['date'] or ''}")
+
+
+def cmd_search(a):
+    r = _project(a).report()
+    for d in r["items"]:
+        if d["kind"] != "bought" or (a.ids and d["id"] not in a.ids) or (not a.ids and d["listings"]):
+            continue
+        for m, u in d["search_urls"].items():
+            if u and (not a.market or m == a.market):
+                print(f"{d['id']}\t{m}\t{u}")
+                if a.open:
+                    webbrowser.open(u)
+
+
+def _specs(pairs):
+    out = {}
+    for p in pairs or []:
+        k, _, v = p.partition("=")
+        out[k.strip()] = float(v) if re.fullmatch(r"-?\d+(\.\d+)?", v.strip()) else v.strip()
+    return out
+
+
+def cmd_link(a):
+    pr = _project(a)
+    listing = {"id": a.listing_id, "market": a.market, "url": a.url, "price": a.price, "currency": a.currency, "pack": a.pack,
+               "title": a.title, "note": a.note, "from": a.from_price or None, "role": "alt" if a.alt else "original",
+               "specs": _specs(a.spec) or None}
+    print(json.dumps(pr.update(a.id, {"listing": listing}), indent=1, ensure_ascii=False))
+
+
+def cmd_verify(a):
+    pr = _project(a)
+    pr.update(a.id, {"verdict": {"id": a.listing, "verdict": a.verdict, "reason": a.reason or ""}})
+    print(f"{a.id} {a.listing}: {a.verdict}")
+
+
+def cmd_status(a):
+    pr = _project(a)
+    for i in a.ids:
+        pr.update(i, {"status": a.status})
+    print(f"{len(a.ids)} set to {a.status}")
+
+
+def cmd_import_md(a):
+    """Markdown pipe tables with a quantity column and a part/name/item column -> [[parts]] TOML."""
+    def s(v):
+        return json.dumps(v, ensure_ascii=False)
+    heading, hdr, out = "parts", None, []
+    for line in pathlib.Path(a.file).read_text().splitlines():
+        if line.startswith("#"):
+            heading, hdr = line.lstrip("#").strip(), None
+            continue
+        if not line.startswith("|"):
+            hdr = None
+            continue
+        cells = [re.sub(r"\*\*|`", "", c).strip() for c in line.strip().strip("|").split("|")]
+        if hdr is None:
+            low = [c.lower() for c in cells]
+            qi = next((i for i, c in enumerate(low) if c in ("qty", "quantity", "count", "#")), None)
+            ni = next((i for i, c in enumerate(low) if c in ("part", "name", "item", "description", "component")), None)
+            hdr = (qi, ni, next((i for i, c in enumerate(low) if c in ("notes", "note", "comment", "use")), None)) \
+                if qi is not None and ni is not None else False
+            continue
+        if not hdr or set(line) <= set("|-: "):
+            continue
+        qi, ni, oi = hdr
+        if max(qi, ni) >= len(cells) or not cells[ni]:
+            continue
+        name = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cells[ni])
+        q = cells[qi]
+        qv = q if q.isdigit() else s(q)
+        out.append(f"[[parts]]\nsection = {s(slug(heading))}\nqty = {qv}\n"
+                   f"name = {s(name)}\n" + (f"notes = {s(cells[oi])}\n" if oi is not None and oi < len(cells) and cells[oi] else ""))
+    print("\n".join(out))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="cad-to-bom", description="A bill of materials, checklist and cost tracker for "
+                                 "CAD projects: off-the-shelf parts with shop links, 3D printed parts from your exports.")
+    ap.add_argument("--version", action="version", version=__version__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def p(name, fn, help, config=True):
+        s = sub.add_parser(name, help=help, description=help)
+        if config:
+            s.add_argument("-c", "--config", default="bom.toml", help="bom.toml, or its folder (default ./bom.toml)")
+            s.add_argument("--offline", action="store_true", help="don't fetch exchange rates")
+        s.set_defaults(fn=fn)
+        return s
+
+    s = p("init", cmd_init, "write a starter bom.toml", config=False)
+    s.add_argument("dir", nargs="?", default=".")
+    s = p("serve", cmd_serve, "serve the checklist page")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8765)
+    s.add_argument("--open", action="store_true", help="open it in the browser")
+    s = p("list", cmd_list, "list items with status and cost")
+    s.add_argument("--currency")
+    s.add_argument("--missing", action="store_true", help="only off-the-shelf parts with no listing")
+    s.add_argument("--listings", action="store_true", help="show each listing, its verdict and spec differences")
+    s.add_argument("--json", action="store_true")
+    s = p("summary", cmd_summary, "cost totals per section")
+    s.add_argument("--currency")
+    s = p("search", cmd_search, "print marketplace search links for parts with no listing (or the given ids)")
+    s.add_argument("ids", nargs="*")
+    s.add_argument("--market")
+    s.add_argument("--open", action="store_true", help="open each search in the browser")
+    s = p("link", cmd_link, "record a listing for a part")
+    s.add_argument("id")
+    s.add_argument("market")
+    s.add_argument("url")
+    s.add_argument("--price", type=float)
+    s.add_argument("--currency", help="default: the marketplace's currency")
+    s.add_argument("--pack", type=int, default=1, help="units per listing (price is for the whole pack)")
+    s.add_argument("--title")
+    s.add_argument("--note")
+    s.add_argument("--from-price", action="store_true", help="the price is the cheapest variant ('from')")
+    s.add_argument("--alt", action="store_true", help="an alternative to the original listing (needs approval)")
+    s.add_argument("--spec", action="append", metavar="KEY=VALUE", help="what the listing states, compared with the part's specs")
+    s.add_argument("--listing-id", help="replace this listing instead of adding one")
+    s = p("verify", cmd_verify, "approve or reject a listing after checking it fits")
+    s.add_argument("id")
+    s.add_argument("listing")
+    s.add_argument("verdict", choices=("approved", "rejected", "unverified"))
+    s.add_argument("--reason")
+    s = p("status", cmd_status, "set status: todo, ordered or have")
+    s.add_argument("status", choices=STATUSES)
+    s.add_argument("ids", nargs="+")
+    s = p("import-md", cmd_import_md, "convert markdown BOM tables to [[parts]] TOML (printed to stdout)", config=False)
+    s.add_argument("file")
+    a = ap.parse_args(argv)
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

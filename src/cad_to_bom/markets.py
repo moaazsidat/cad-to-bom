@@ -1,0 +1,44 @@
+"""Marketplaces: where a part can be bought, the currency its prices are in, and how to search it."""
+from urllib.parse import quote_plus
+
+AMAZON = {
+    "amazon.com": "USD", "amazon.ca": "CAD", "amazon.co.uk": "GBP", "amazon.de": "EUR", "amazon.fr": "EUR",
+    "amazon.it": "EUR", "amazon.es": "EUR", "amazon.nl": "EUR", "amazon.se": "SEK", "amazon.pl": "PLN",
+    "amazon.co.jp": "JPY", "amazon.com.au": "AUD", "amazon.in": "INR", "amazon.com.mx": "MXN",
+    "amazon.com.br": "BRL", "amazon.sg": "SGD", "amazon.ae": "AED",
+}
+
+
+def builtin(mid):
+    """The built-in marketplace `mid` ("amazon.ca", "aliexpress", ...), or None."""
+    if mid in AMAZON:
+        name = "Amazon" + mid[len("amazon"):]
+        return {"id": mid, "name": name, "currency": AMAZON[mid], "badge": "a", "color": "#232f3e",
+                "search": f"https://www.{mid}/s?k={{q}}"}
+    if mid == "aliexpress":
+        return {"id": mid, "name": "AliExpress", "currency": "USD", "badge": "A", "color": "#e62e04",
+                "search": "https://www.aliexpress.com/wholesale?SearchText={q}"}
+    return None
+
+
+def resolve(spec):
+    """A marketplace from the config: a built-in id, or a table {id, name, currency, search, ...} (which can also
+    override a built-in's fields, e.g. {id = "aliexpress", currency = "CAD"} when your account shows CAD)."""
+    if isinstance(spec, str):
+        m = builtin(spec)
+        if not m:
+            raise ValueError(f"unknown marketplace {spec!r}; built-in: {', '.join([*AMAZON, 'aliexpress'])}, "
+                             "or give a table with id, name, currency and search")
+        return m
+    m = dict(builtin(spec["id"]) or {"badge": spec.get("name", spec["id"])[:1].upper(), "color": "#5b6470",
+                                      "search": ""})
+    m.update(spec)
+    m.setdefault("name", m["id"])
+    if "currency" not in m:
+        raise ValueError(f"marketplace {m['id']!r} needs a currency")
+    return m
+
+
+def search_url(market, query):
+    t = market.get("search") or ""
+    return t.replace("{q}", quote_plus(query)) if t else ""

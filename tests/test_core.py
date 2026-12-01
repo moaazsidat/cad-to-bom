@@ -1,0 +1,117 @@
+import json
+import pathlib
+import shutil
+import threading
+import urllib.request
+
+import pytest
+
+from cad_to_bom import mesh
+from cad_to_bom.cli import main
+from cad_to_bom.project import Project, qty_num, spec_diff
+
+EXAMPLE = pathlib.Path(__file__).parents[1] / "examples" / "desk-lamp"
+FX = '\n[fx]\nrates = { CAD = 1.40, GBP = 0.80, EUR = 0.90 }\n'
+
+
+@pytest.fixture
+def proj(tmp_path):
+    d = tmp_path / "p"
+    shutil.copytree(EXAMPLE, d)
+    (d / "bom.toml").write_text((d / "bom.toml").read_text().split("[fx]")[0] + FX)
+    return Project(d / "bom.toml", offline=True)
+
+
+def item(r, name):
+    return next(i for i in r["items"] if i["name"].startswith(name))
+
+
+def test_mesh_box(tmp_path):
+    p = tmp_path / "b.stl"
+    mesh.write_box_stl(p, 10, 20, 30)
+    s = mesh.stats(p)
+    assert s["bbox"] == [30, 20, 10] and s["volume_cm3"] == 6.0 and s["triangles"] == 12
+
+
+def test_qty():
+    assert qty_num(4) == 4 and qty_num("2 + 1") == 3 and qty_num("~60") == 60 and qty_num("1 m") == 1
+    assert qty_num("—") is None
+
+
+def test_spec_diff():
+    want = {"thread": "M3", "length_mm": 10}
+    assert spec_diff(want, {"thread": "m3", "length_mm": 10.0}) == []
+    d = {x["key"]: x for x in spec_diff(want, {"length_mm": 12})}
+    assert d["length_mm"]["got"] == 12 and d["thread"]["got"] is None
+
+
+def test_items_and_costs(proj):
+    r = proj.report()
+    clip = item(r, "cable clip")
+    assert clip["kind"] == "printed" and clip["qty"] == 3 and clip["bbox"] == [20, 12, 6]
+    screw = item(r, "M3 x 10")
+    alt = next(l for l in screw["listings"] if l["role"] == "alt")
+    assert alt["review"] and not alt["usable"] and {d["key"] for d in alt["diffs"]} == {"length_mm", "head"}
+    # the unapproved alternative is cheaper but doesn't count; the original does: 1 pack of 100 for 4 screws
+    assert screw["cost"]["market"] == "amazon.com" and screw["cost"]["line"] == pytest.approx(8.99)
+    led = item(r, "LED")
+    assert led["cost"]["line"] == pytest.approx(6.50 / 0.80) and led["cost"]["approx"]
+    assert r["totals"]["all"] > 0 and r["totals"]["unpriced"] == 2
+
+
+def test_approve_alternative_and_change_resets(proj):
+    sid = item(proj.report(), "M3 x 10")["id"]
+    alt = next(l for l in item(proj.report(), "M3 x 10")["listings"] if l["role"] == "alt")
+    proj.update(sid, {"verdict": {"id": alt["id"], "verdict": "approved"}})
+    s = item(proj.report(), "M3 x 10")
+    assert s["cost"]["market"] == "aliexpress" and s["flags"]["review"] == 0
+    # editing the url makes it unverified again
+    proj.update(sid, {"listing": {**{k: alt[k] for k in ("id", "market", "role", "price", "pack", "specs")}, "url": "https://example.com/other"}})
+    assert item(proj.report(), "M3 x 10")["flags"]["review"] == 1
+
+
+def test_status_note_currency(proj):
+    sid = item(proj.report(), "Rubber foot")["id"]
+    proj.update(sid, {"status": "ordered", "note": "in the drawer?"})
+    r = proj.report("CAD")
+    f = item(r, "Rubber foot")
+    assert f["status"] == "ordered" and f["note"] == "in the drawer?" and r["currency"] == "CAD"
+    with pytest.raises(ValueError):
+        proj.update(sid, {"status": "lost"})
+    with pytest.raises(ValueError):
+        proj.update(sid, {"listing": {"market": "amazon.com", "url": "javascript:alert(1)"}})
+
+
+def test_server(proj):
+    from http.server import ThreadingHTTPServer
+    from cad_to_bom.server import make_handler
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(proj))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        r = json.load(urllib.request.urlopen(base + "/api/project?cur=EUR"))
+        assert r["currency"] == "EUR"
+        clip = item(r, "cable clip")
+        stl = urllib.request.urlopen(base + "/api/mesh?id=" + clip["id"]).read()
+        assert len(stl) == 84 + 50 * 12
+        req = urllib.request.Request(base + "/api/item", json.dumps({"id": clip["id"], "status": "have"}).encode(),
+                                     {"Content-Type": "application/json"})
+        assert json.load(urllib.request.urlopen(req))["status"] == "have"
+        assert b"<title>" in urllib.request.urlopen(base + "/").read()
+    finally:
+        srv.shutdown()
+
+
+def test_cli(proj, capsys):
+    main(["summary", "-c", str(proj.config), "--offline"])
+    assert "Total" in capsys.readouterr().out
+    main(["list", "-c", str(proj.config), "--offline", "--listings"])
+    assert "diff: " in capsys.readouterr().out
+
+
+def test_import_md(tmp_path, capsys):
+    md = tmp_path / "b.md"
+    md.write_text("# Frame\n\n| Qty | Part | Notes |\n|---|---|---|\n| 4 | **M5 x 30** screw | stainless |\n| ~2 m | wire | |\n")
+    main(["import-md", str(md)])
+    out = capsys.readouterr().out
+    assert 'name = "M5 x 30 screw"' in out and "qty = 4" in out and 'qty = "~2 m"' in out

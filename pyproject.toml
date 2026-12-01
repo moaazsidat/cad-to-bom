@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cad-to-bom"
+version = "0.1.0"
+description = "Bill of materials, build checklist and cost tracker for CAD projects: shop listings across Amazon and AliExpress, alternatives with spec checks, 3D printed parts from your exports."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "cad-to-bom contributors" }]
+keywords = ["bom", "bill of materials", "cad", "3d printing", "build123d", "checklist"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Environment :: Web Environment",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
+dependencies = []
+
+[project.scripts]
+cad-to-bom = "cad_to_bom.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cad_to_bom"]
