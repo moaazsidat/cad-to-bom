@@ -69,6 +69,10 @@ tr.it.have .nm{color:var(--mute);text-decoration:line-through;text-decoration-co
 .pk{font-size:10px;color:var(--faint)}
 .find{color:var(--faint);font-size:12px;text-decoration:none;border:1px dashed var(--line);border-radius:7px;padding:3px 8px}
 .find:hover{color:var(--ink);border-color:var(--faint)}
+.note{width:22%;min-width:160px}
+.note textarea{width:100%;min-height:28px;height:28px;resize:vertical;border:1px solid transparent;border-radius:6px;background:transparent;padding:4px 6px;font-size:12px;line-height:1.35;outline:none}
+.note textarea:hover{border-color:var(--line)}
+.note textarea:focus{border-color:var(--faint);background:var(--bg)}
 .cost{font-family:var(--mono);font-size:12px;white-space:nowrap;width:96px}
 .cost small{display:block;color:var(--faint);font-size:10px}
 /* side panel */
@@ -182,16 +186,26 @@ function row(it){const tr=document.createElement("tr");tr.className=`it ${it.kin
     :R.markets.map(m=>`<td class="mk">${chip(it,m)}</td>`).join("");
   const c=it.cost;
   tr.innerHTML=`<td class="st"><button class="pill ${it.status}" title="${STLAB[it.status]} (click to change)"></button></td><td class="qty">${esc(it.qty)}</td>
-    <td><div class="nm">${esc(it.name)}</div><div class="ds">${esc(it.notes)}${it.note?`${it.notes?" · ":""}<span class="usr">✎ ${esc(it.note.length>90?it.note.slice(0,89)+"…":it.note)}</span>`:""}</div></td>${mid}
-    <td class="cost r">${c?.line!=null?(c.approx?"≈":"")+money(c.line):"—"}${c?.packs>1?`<small>${c.packs} packs</small>`:""}</td>`;
+    <td><div class="nm">${esc(it.name)}</div><div class="ds">${esc(it.notes)}</div></td>${mid}
+    <td class="cost r">${c?.line!=null?(c.approx?"≈":"")+money(c.line):"—"}${c?.packs>1?`<small>${c.packs} packs</small>`:""}</td>
+    <td class="note"><textarea placeholder="Add a note" aria-label="Note">${esc(it.note)}</textarea></td>`;
   tr.querySelector(".pill").onclick=e=>{e.stopPropagation();post(it.id,{status:NEXT[it.status]});};
   tr.querySelectorAll("a").forEach(a=>a.onclick=e=>e.stopPropagation());
+  const ta=tr.querySelector("textarea");ta.onclick=e=>e.stopPropagation();
+  let tm;ta.oninput=()=>{flash("…");clearTimeout(tm);tm=setTimeout(()=>saveNote(it.id,ta.value),700);};
   tr.onclick=()=>select(it.id);return tr;}
+// notes save without re-rendering, so typing keeps focus
+async function saveNote(id,note){
+  try{const r=await fetch("api/item",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,note})});
+    if(!r.ok)throw new Error((await r.json()).error||r.status);const it=R.items.find(i=>i.id===id);if(it)it.note=note;flash("Saved");
+    if(SEL===id&&document.activeElement!==$("#note"))$("#note").value=note;
+    document.querySelectorAll(`tr.it[data-id="${CSS.escape(id)}"] textarea`).forEach(t=>{if(t!==document.activeElement)t.value=note;});
+  }catch(e){flash("Not saved: "+e.message,true);}}
 function sorted(its){const k=F.sort,o={todo:0,ordered:1,have:2};
   return [...its].sort(k==="name"?(a,b)=>a.name.localeCompare(b.name):k==="cost"?(a,b)=>(b.cost?.line??-1)-(a.cost?.line??-1):k==="status"?(a,b)=>o[a.status]-o[b.status]:k==="qty"?(a,b)=>(qn(b.qty)??-1)-(qn(a.qty)??-1):()=>0);}
 function render(){
-  const cols=3+R.markets.length+1;
-  $("#th").innerHTML=`<tr><th class="st"></th><th>Qty</th><th>Part</th>${R.markets.map(m=>`<th class="mk">${esc(m.name)}</th>`).join("")}<th class="r">Cost</th></tr>`;
+  const cols=3+R.markets.length+2;
+  $("#th").innerHTML=`<tr><th class="st"></th><th>Qty</th><th>Part</th>${R.markets.map(m=>`<th class="mk">${esc(m.name)}</th>`).join("")}<th class="r">Cost</th><th class="note">Note</th></tr>`;
   const tb=$("#tb");tb.innerHTML="";const shown=R.items.filter(vis);
   if(!shown.length){tb.innerHTML=`<tr><td colspan="${cols}" class="empty">No parts match.</td></tr>`;}
   else if(F.sort==="section"){
@@ -221,7 +235,7 @@ function side(){const it=R.items.find(i=>i.id===SEL),sb=$("#sb");
   h+=`<div class="blk"><h4>Note</h4><textarea class="n" id="note" placeholder="Anything to remember about this part">${esc(it.note)}</textarea><div class="acts"><span class="lft">${it.t?"updated "+esc(it.t.replace("T"," ").slice(0,16)):""}</span></div></div>`;
   sb.innerHTML=h;
   sb.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>post(it.id,{status:b.dataset.s}));
-  let tm;$("#note").oninput=e=>{flash("…");clearTimeout(tm);tm=setTimeout(()=>post(it.id,{note:e.target.value}),700);};
+  let tm;$("#note").oninput=e=>{flash("…");clearTimeout(tm);tm=setTimeout(()=>saveNote(it.id,e.target.value),700);};
   sb.querySelectorAll(".add").forEach(b=>b.onclick=()=>{const m=mkt(b.dataset.m),slot=sb.querySelector(`.newslot[data-m="${CSS.escape(m.id)}"]`);wireForm(it,slot,m,{},b.dataset.role,()=>slot.innerHTML="");});
   sb.querySelectorAll(".mrow").forEach(r=>{const l=(it.listings||[]).find(x=>x.id===r.dataset.lid),m=mkt(r.dataset.m),v=s=>r.querySelector(s);
     v(".ed").onclick=()=>wireForm(it,v(".edslot"),m,l,l.role,()=>v(".edslot").innerHTML="");
