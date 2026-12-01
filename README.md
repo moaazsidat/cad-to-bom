@@ -30,7 +30,15 @@ Windows (PowerShell):
 irm https://cadtobom.dev/install.ps1 | iex
 ```
 
-The installer installs [uv](https://docs.astral.sh/uv/) if it is missing, then the `cad-to-bom` command, then the [cad-to-bom skill](skills/cad-to-bom/SKILL.md) in each agent app it finds (Claude Code, Codex, and `~/.agents/skills` for others). Run it again to update. To install only the command: `uv tool install cad-to-bom` or `pip install cad-to-bom`.
+The installer installs [uv](https://docs.astral.sh/uv/) if it is missing, then the `cad-to-bom` command, then the [cad-to-bom skill](skills/cad-to-bom/SKILL.md) in each agent app it finds (Claude Code, Codex, and `~/.agents/skills` for others). Run it again, or `cad-to-bom update`, to update. To install only the command: `uv tool install cad-to-bom` or `pip install cad-to-bom`.
+
+As a plugin, in Claude Code:
+
+```
+/plugin install cad-to-bom --marketplace moaazsidat/cad-to-bom
+```
+
+The repository is a plugin for Codex, Cursor and Gemini CLI too. A plugin brings the skill; the command still comes from the installer or uv. More in [docs/install.md](docs/install.md).
 
 Then ask your agent for a parts list:
 
@@ -179,6 +187,8 @@ To print more than one copy of a part, add `_x<n>` to its file name (`clip_x4.st
 | `cad-to-bom verify <id> <listing> approved\|rejected\|unverified [--reason]` | Records whether a listing fits. |
 | `cad-to-bom status todo\|ordered\|have <ids...>` | Sets the status of one or more parts. |
 | `cad-to-bom import-md BOM.md` | Turns markdown BOM tables (with Qty and Part columns) into `[[parts]]`. |
+| `cad-to-bom doctor [-c bom.toml]` | Checks the install, the agent skill and the project. Include its output in bug reports. |
+| `cad-to-bom update [--skill-only]` | Upgrades cad-to-bom with uv and refreshes the agent skill. |
 
 While `serve` is running, the page uses a small JSON API: `GET /api/project?cur=EUR` returns the full report, and `POST /api/item` with `{"id": ..., ...}` updates an item.
 
@@ -202,13 +212,9 @@ While `serve` is running, the page uses a small JSON API: `GET /api/project?cur=
 
 ## Contributing
 
-Bug reports are welcome in [issues](https://github.com/moaazsidat/cad-to-bom/issues). Include your `bom.toml` (or the part of it that matters) and the output of `cad-to-bom --version`. If the skill made your agent do the wrong thing, say what it did; skill fixes go in [`skills/cad-to-bom/SKILL.md`](skills/cad-to-bom/SKILL.md).
+Bug reports are welcome in [issues](https://github.com/moaazsidat/cad-to-bom/issues): include the output of `cad-to-bom doctor -c <your project>` and your `bom.toml` (or the part of it that matters). If the skill made your agent do the wrong thing, say what it did; that's as useful as a fix. Skill changes go in [`skills/cad-to-bom/`](skills/cad-to-bom/).
 
-To work on it:
-
-```bash
-python -m venv .venv && .venv/bin/pip install -e '.[test]' && .venv/bin/pytest
-```
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setting up a checkout and testing a change in an agent app; [AGENTS.md](AGENTS.md) is the map of the repository. Report security problems privately, as [SECURITY.md](SECURITY.md) says.
 
 ## License
 

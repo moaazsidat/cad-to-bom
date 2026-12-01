@@ -177,6 +177,17 @@ def cmd_import_md(a):
     print("\n".join(out))
 
 
+def cmd_doctor(a):
+    from .agent import doctor
+    cfg = a.config if (pathlib.Path(a.config).exists() or a.config != "bom.toml") else None
+    sys.exit(doctor(cfg, offline=a.offline))
+
+
+def cmd_update(a):
+    from .agent import update
+    sys.exit(update(skill_only=a.skill_only))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="cad-to-bom", description="A bill of materials, checklist and cost tracker for "
                                  "CAD projects: off-the-shelf parts with shop links, 3D printed parts from your exports.")
@@ -231,6 +242,9 @@ def main(argv=None):
     s.add_argument("ids", nargs="+")
     s = p("import-md", cmd_import_md, "convert markdown BOM tables to [[parts]] TOML (printed to stdout)", config=False)
     s.add_argument("file")
+    p("doctor", cmd_doctor, "check the install, the agent skill and (if there is one) bom.toml; include its output in bug reports")
+    s = p("update", cmd_update, "upgrade cad-to-bom with uv and refresh the agent skill", config=False)
+    s.add_argument("--skill-only", action="store_true", help="only refresh the agent skill")
     a = ap.parse_args(argv)
     a.fn(a)
 

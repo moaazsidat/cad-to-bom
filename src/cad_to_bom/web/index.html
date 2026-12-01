@@ -22,19 +22,23 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:var(--text-ui);line-height:var(--leading-ui);font-weight:400;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;display:flex;flex-direction:column;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
-.top{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.top{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.top::-webkit-scrollbar{display:none}
+.top>*{flex:none}
 .brand{font-weight:600;margin-right:6px;white-space:nowrap}
-.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;flex-wrap:wrap}
-.seg button{border:0;background:none;padding:4px 10px;border-radius:6px;cursor:pointer;color:var(--mute);white-space:nowrap}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;flex-wrap:nowrap}
+.seg button{border:0;background:none;padding:4px 9px;border-radius:6px;cursor:pointer;color:var(--mute);white-space:nowrap}
 .seg button:hover{color:var(--ink)}
 .seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.search{flex:1;min-width:150px;max-width:300px;position:relative}
+.top>.search{flex:1 1 160px;min-width:120px;max-width:300px;position:relative}
 .search input,.sel{width:100%;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);outline:none}
 .search input{padding-left:28px}
 .search input:focus,.sel:focus{border-color:var(--faint)}
 .search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.5}
-.sel{width:auto;cursor:pointer}
-.status{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--mute);font-size:var(--text-xs)}
+.sel{width:auto;cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2376756f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.status{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--mute);font-size:var(--text-xs);white-space:nowrap;position:sticky;right:-14px;margin-right:-14px;padding:0 14px 0 12px;background:var(--panel);box-shadow:-10px 0 10px -6px var(--panel)}
+/* the breakdown (spent, to buy, unpriced) moves to the tooltip when the bar is short of room */
+@media (max-width:1720px){.money small{display:none}}
 .money{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
 .money small{color:var(--mute);font-family:inherit}
 .ring{width:22px;height:22px}
@@ -172,11 +176,11 @@ code{font-family:var(--mono);font-size:var(--text-tiny)}
 <body>
 <div class="top">
   <span class="brand" id="title">cad-to-bom</span>
-  <div class="seg" id="segSec"></div>
-  <div class="seg" id="segKind"><button data-v="all" class="on">All</button><button data-v="bought">Off the shelf</button><button data-v="printed">3D printed</button></div>
+  <select class="sel" id="segSec" title="Section"></select>
+  <div class="seg" id="segKind"><button data-v="all" class="on">All</button><button data-v="bought" title="Off-the-shelf parts">Bought</button><button data-v="printed" title="3D printed parts">Printed</button></div>
   <div class="seg" id="segShow"><button data-v="all" class="on">Any</button><button data-v="todo">To buy</button><button data-v="ordered">Ordered</button><button data-v="have">Have</button><button data-v="noted">Notes</button><button data-v="unpriced">No price</button><button data-v="review">Review</button></div>
   <label class="search"><svg width="13" height="13" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="q" placeholder="Search parts, notes…  ( / )"></label>
-  <select class="sel" id="sort" title="Sort"><option value="section">By section</option><option value="name">Name</option><option value="cost">Cost, high first</option><option value="status">Status</option><option value="qty">Quantity</option></select>
+  <select class="sel" id="sort" title="Sort"><option value="section">Sort: section</option><option value="name">Sort: name</option><option value="cost">Sort: cost</option><option value="status">Sort: status</option><option value="qty">Sort: qty</option></select>
   <select class="sel" id="cur" title="Currency"></select>
   <div class="status"><span id="saved"></span><span class="money" id="money"></span>
     <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ringv" cx="18" cy="18" r="15" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100" transform="rotate(-90 18 18)" pathLength="100"/></svg><span id="tot"></span></div>
@@ -263,7 +267,7 @@ function render(){
   const n=R.items.filter(i=>i.status==="have").length,t=R.items.length,T=R.totals;
   $("#tot").textContent=`${n} / ${t}`;$("#ringv").setAttribute("stroke-dasharray",`${t?100*n/t:0} 100`);
   $("#money").innerHTML=`${money(T.all)} <small>total · ${money(T.have+T.ordered)} spent · ${money(T.todo)} to buy${T.unpriced?` · ${T.unpriced} unpriced`:""}</small>`;
-  $("#money").title=`Rates: ${R.fx.source}${R.fx.date?" "+R.fx.date:""}. ≈ marks prices converted from another currency.`;}
+  $("#money").title=`${money(T.all)} total · ${money(T.have+T.ordered)} spent · ${money(T.todo)} to buy${T.unpriced?` · ${T.unpriced} unpriced`:""}\nRates: ${R.fx.source}${R.fx.date?" "+R.fx.date:""}. ≈ marks prices converted from another currency.`;}
 // ---- side panel
 function side(){const it=R.items.find(i=>i.id===SEL),sb=$("#sb");
   if(!it){$("#st").textContent="Nothing selected";$("#ss").textContent="Click a part to see it, add listings and notes.";sb.innerHTML="";$("#cv").classList.remove("on");return;}
@@ -338,11 +342,12 @@ function setSeg(el,v){const b=el.querySelector(`[data-v="${CSS.escape(v)}"]`);if
 (async()=>{
   const p=new URLSearchParams(location.hash.slice(1));F.cur=p.get("c")||"";
   await load();document.title=R.title+" · parts";$("#title").textContent=R.title;
-  $("#segSec").innerHTML=`<button data-v="all" class="on">Everything</button>`+R.sections.map(s=>`<button data-v="${esc(s.id)}">${esc(s.title)}</button>`).join("");
-  for(const [k,el,key] of [["a","#segSec","sec"],["t","#segKind","kind"],["s","#segShow","show"]]){const v=p.get(k);if(v&&setSeg($(el),v))F[key]=v;}
+  $("#segSec").innerHTML=`<option value="all">All sections</option>`+R.sections.map(s=>`<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("");
+  {const v=p.get("a");if(v&&R.sections.some(s=>s.id===v))F.sec=v;$("#segSec").value=F.sec;}
+  for(const [k,el,key] of [["t","#segKind","kind"],["s","#segShow","show"]]){const v=p.get(k);if(v&&setSeg($(el),v))F[key]=v;}
   if(p.get("o"))F.sort=p.get("o");$("#sort").value=F.sort;
   $("#cur").innerHTML=R.fx.currencies.map(c=>`<option ${c===R.currency?"selected":""}>${c}</option>`).join("");
-  seg($("#segSec"),"sec");seg($("#segKind"),"kind");seg($("#segShow"),"show");
+  $("#segSec").onchange=e=>{F.sec=e.target.value;hash();render();};seg($("#segKind"),"kind");seg($("#segShow"),"show");
   $("#sort").onchange=e=>{F.sort=e.target.value;hash();render();};
   $("#cur").onchange=async e=>{F.cur=e.target.value;await load();hash();render();side();};
   $("#q").oninput=e=>{F.q=e.target.value.trim().toLowerCase();render();};

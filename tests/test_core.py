@@ -128,3 +128,17 @@ def test_import_md(tmp_path, capsys):
     main(["import-md", str(md)])
     out = capsys.readouterr().out
     assert 'name = "M5 x 30 screw"' in out and "qty = 4" in out and 'qty = "~2 m"' in out
+
+
+def test_versions_in_sync():
+    """VERSION, the package, the skill and every plugin manifest agree (scripts/sync_version.py writes them)."""
+    import subprocess, sys, pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent
+    r = subprocess.run([sys.executable, str(root / "scripts" / "sync_version.py"), "--check"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr or r.stdout
+
+
+def test_skill_version_parse():
+    from cad_to_bom.agent import skill_version
+    assert skill_version("Written for `cad-to-bom==0.2.0`. Before") == "0.2.0"
+    assert skill_version("nothing here") is None

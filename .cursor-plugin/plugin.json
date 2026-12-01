@@ -1,0 +1,24 @@
+{
+  "name": "cad-to-bom",
+  "version": "0.2.0",
+  "description": "The cad-to-bom plugin gives your agent a bill of materials, build checklist and cost tracker for hardware projects: bought parts with listings on Amazon, AliExpress or any shop, 3D printed parts from your STL and 3MF exports, spec checks on substitutes, and costs in any currency.",
+  "author": {
+    "name": "moaazsidat",
+    "url": "https://github.com/moaazsidat"
+  },
+  "homepage": "https://cadtobom.dev",
+  "repository": "https://github.com/moaazsidat/cad-to-bom",
+  "license": "MIT",
+  "keywords": [
+    "bom",
+    "bill of materials",
+    "cad",
+    "3d printing",
+    "sourcing",
+    "skills"
+  ],
+  "documentationUrl": "https://cadtobom.dev",
+  "supportUrl": "https://github.com/moaazsidat/cad-to-bom/issues/new",
+  "logo": ".claude-plugin/icon.png",
+  "skills": "./skills/"
+}

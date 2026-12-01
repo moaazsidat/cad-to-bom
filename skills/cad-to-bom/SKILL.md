@@ -1,50 +1,61 @@
 ---
 name: cad-to-bom
-description: Build and maintain a bill of materials, build checklist and cost tracker for a hardware project with the cad-to-bom CLI. Use when the user asks for a BOM or parts list, wants parts found on Amazon, AliExpress or another shop, wants listings or substitutes checked against specs, wants 3D printed parts (STL/3MF exports) costed, or asks what is left to buy and what it costs.
+description: Builds and keeps a bill of materials, build checklist and cost tracker for a hardware project with the cad-to-bom CLI - bought parts with shop listings (Amazon, AliExpress, any shop), 3D printed parts from STL/3MF exports, spec checks on substitutes, costs in any currency. Use when the person wants a BOM or parts list, wants parts found or priced, wants a listing or substitute checked against specs, or asks what is left to buy and what it costs. Designing the part itself is text-to-cad's cad skill.
+license: MIT
+metadata:
+  repository: moaazsidat/cad-to-bom
 ---
 
 # cad-to-bom
 
-cad-to-bom turns a CAD project into a parts list: off-the-shelf parts from `bom.toml`, printed parts from the STL/3MF files the CAD exports, shop listings with spec checks, and costs in any currency. The person reviews it in a local page (`cad-to-bom serve`).
+Turn a CAD project into a parts list the person can buy from: off-the-shelf parts from `bom.toml`, printed
+parts from the meshes the CAD exports, listings found in shops and checked against each part's specs, and
+costs. The person reviews it all in a local page. You propose; they approve.
+
+## Start with the task
+
+| Task | Start with | Reference |
+| --- | --- | --- |
+| Start a BOM for a project | `cad-to-bom init <dir>`, or `cad-to-bom import-md BOM.md` | [bom.toml](references/bom-toml.md) |
+| Add printed parts | `[[printed]]` globs over the CAD's STL/3MF exports | [Printed parts](references/printed-parts.md) |
+| Find and record listings | `cad-to-bom search`, then `cad-to-bom link` | [Sourcing](references/sourcing.md) |
+| Check a substitute or a listing's specs | `cad-to-bom list --listings --json` | [Specs and review](references/specs-and-review.md) |
+| What's left to buy, and the cost | `cad-to-bom summary --currency <CUR>` | [Costs and currencies](references/costs-and-currencies.md) |
+| Show the person | `cad-to-bom serve -c <dir> --open` | |
+| Something is broken | `cad-to-bom doctor -c <dir>` | |
 
 ## Setup
 
-Check that `cad-to-bom --help` runs. If it doesn't, ask the person to install it: `curl -fsSL https://cadtobom.dev/install.sh | sh` (Windows: `irm https://cadtobom.dev/install.ps1 | iex`), or `uv tool install cad-to-bom`.
+Written for `cad-to-bom==0.2.0`. Before first use in a chat, run `cad-to-bom --version`. If it fails, or is
+older than 0.2.0, ask the person to run the installer (`curl -fsSL https://cadtobom.dev/install.sh | sh`, on
+Windows `irm https://cadtobom.dev/install.ps1 | iex`) or run `uv tool install --upgrade cad-to-bom`. If it is
+older than the release this skill was written for, run `cad-to-bom update`.
+
+If cad-to-bom is a major or minor version newer than this skill, tell the person to update the skill:
+`cad-to-bom update --skill-only`, or update the cad-to-bom plugin in their agent app
+(https://github.com/moaazsidat/cad-to-bom).
 
 ## Files
 
-- `bom.toml`: what the design needs. You may write and edit it. Its format is in the project README (https://github.com/moaazsidat/cad-to-bom#bomtoml).
-- `bom-state.json`: status, notes, listings and verdicts. Never edit it by hand; use the CLI.
-- `.cad-to-bom/`: cache. Ignore it.
+- `bom.toml`: what the design needs. Write and edit it freely.
+- `bom-state.json`: status, notes, listings and verdicts. Never edit it by hand; every change goes through
+  the CLI (or the page), which keeps ids, verdicts and history consistent.
+- `.cad-to-bom/`: cached exchange rates and mesh measurements. Ignore it.
 
-## Starting a project
-
-- No `bom.toml` yet: `cad-to-bom init <dir>`, then fill in `[[sections]]`, `[[parts]]` and `[[printed]]`.
-- A markdown BOM exists: `cad-to-bom import-md BOM.md >> bom.toml` appends its tables as `[[parts]]` (it prints TOML to stdout).
-- Give every part with a size or rating a `specs` table (for example `{ bore_mm = 8, od_mm = 22, seal = "2RS" }`). Spec checks only work where specs exist.
-- Point `[[printed]]` at the CAD's export folders with globs. Name a file `part_x4.stl` to print four.
-
-## Finding listings
-
-1. `cad-to-bom list --listings --json` gives every item: id, status, listings, verdicts and spec diffs. `cad-to-bom list --missing` lists parts with no listing.
-2. `cad-to-bom search --market <market>` prints a search link for each part with no listing. Open it in the browser.
-3. Record each listing you choose:
-
-   ```bash
-   cad-to-bom link <id> <market> <url> --price <p> --pack <n> --spec key=value ...
-   ```
-
-   - Pass `--alt` for anything that isn't exactly the specified part.
-   - Only record specs the listing states. Leave out what it doesn't say; the gap is flagged for the person.
-   - The price is in the market's currency unless you pass `--currency`.
+Each part's id comes from its section and name (`drive-bought-608-2rs-bearing`); `list --json` gives them.
 
 ## Rules
 
-- Never approve your own alternatives. Leave `cad-to-bom verify <id> <listing> approved` to the person unless they ask you to.
-- Reject clear mismatches with a reason: `cad-to-bom verify <id> <listing> rejected --reason "..."`.
-- Set status only when the person says so: `cad-to-bom status ordered|have <ids...>`.
-- cad-to-bom does not scrape shops. Don't invent prices; read them off the listing.
+- **Never approve your own alternatives.** `verify ... approved` is the person's call unless they ask you to
+  make it. Reject clear mismatches yourself, always with `--reason`.
+- **Only record what a listing states.** Don't infer specs, and never invent a price: read it off the page.
+  A gap is flagged for the person, which is the point.
+- **Mark substitutes.** Anything that isn't exactly the specified part is `--alt`.
+- **Status is the person's.** Set `ordered` or `have` only when they say so.
+- cad-to-bom does not scrape shops. Finding listings is browser work: yours, or the person's.
 
 ## Reporting
 
-`cad-to-bom summary --currency <CUR>` gives totals per section. Tell the person what is left to buy, what needs their review, and which parts still have no price. Suggest `cad-to-bom serve -c <dir> --open` to review in the page.
+End with what changed and what's next: parts still without a listing, listings waiting for the person's
+review (with what differs), parts with no price, and the totals from `summary`. Suggest
+`cad-to-bom serve -c <dir> --open` for the review.

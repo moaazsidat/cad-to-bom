@@ -1,0 +1,4 @@
+interface:
+  display_name: "cad-to-bom"
+  short_description: "Parts list, sourcing and costs for a CAD project."
+  default_prompt: "Use $cad-to-bom to build a bill of materials for this project, find listings for every part on Amazon and AliExpress, and tell me what's left to buy and what it costs."
