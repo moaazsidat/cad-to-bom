@@ -54,6 +54,15 @@ def spec_diff(want, got):
     return out
 
 
+COUNT_WORDS = {"", "x", "pc", "pcs", "piece", "pieces", "ea", "each", "set", "sets", "pair", "pairs"}
+
+
+def qty_unit(q):
+    """The unit after a quantity's number ("1 m" -> "m", "~375 g" -> "g", "4" -> ""), lower case."""
+    m = re.match(r"\s*[~≈]?\s*\d+(?:\.\d+)?(?:\s*\+\s*\d+(?:\.\d+)?)*\s*([^\d\s(,;]*)", str(q))
+    return m.group(1).lower().strip(".") if m else ""
+
+
 class Project:
     def __init__(self, config, offline=False):
         self.config = pathlib.Path(config).resolve()
@@ -93,7 +102,7 @@ class Project:
 
         for p in c.get("parts", []):
             add(p.get("section", "parts"), {
-                "kind": "bought", "qty": p.get("qty", 1), "name": p["name"], "notes": p.get("notes", ""),
+                "kind": "bought", "qty": p.get("qty", 1), "buy": p.get("buy"), "name": p["name"], "notes": p.get("notes", ""),
                 "search": p.get("search", p["name"]), "id": p.get("id"),
                 "specs": p.get("specs", {}),
                 "seed": {l.get("id", f"cfg{i}"): {**l, "role": l.get("role", "original")} for i, l in enumerate(p.get("links", []))}})
@@ -273,7 +282,12 @@ class Project:
                 if pick and q is not None:
                     l = priced[pick]
                     pack = l.get("pack", 1) or 1
-                    packs = math.ceil(q / pack - 1e-9)
+                    if d.get("buy") is not None:                      # listings to buy, set in bom.toml
+                        packs = int(d["buy"])
+                    elif qty_unit(d["qty"]) not in COUNT_WORDS:      # "375 g", "1 m": one listing covers it
+                        packs = 1
+                    else:
+                        packs = math.ceil(q / pack - 1e-9)
                     d["cost"] = {"line": packs * fxmod.convert(l["price"], l["currency"], cur, fx), "unit": l["unit"],
                                  "packs": packs, "listing": pick, "market": l["market"], "approx": l["approx"]}
             else:

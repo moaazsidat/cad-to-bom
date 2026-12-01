@@ -46,6 +46,7 @@ title = "Drive"
 [[parts]]
 section = "drive"
 qty = 2                                           # a number, or text such as "1 m", "~60" or "4 + 2"
+# buy = 1                                         # optional: how many listings to buy, when qty doesn't say
 name = "608-2RS bearing"
 search = "608 2RS bearing"                        # optional; the default is name
 notes = "lead screw ends"
@@ -125,7 +126,7 @@ rates = { CAD = 1.40, GBP = 0.79 }
 
 ### Costs
 
-- **A bought part's cost** is the number of packs needed times the pack price. It uses the listing you mark "use for cost"; otherwise it uses the cheapest usable listing.
+- **A bought part's cost** is the number of packs needed times the pack price. A quantity with a unit ("375 g", "2 m") counts as one listing; set `buy = n` on the part to say otherwise. It uses the listing you mark "use for cost"; otherwise it uses the cheapest usable listing.
 - **A printed part's cost** is mesh volume × density × fill × price per kg. Treat it as an estimate.
 - **The top bar** shows the total, what you have spent so far (*ordered* plus *have*), what is still to buy, and how many parts have no price yet.
 

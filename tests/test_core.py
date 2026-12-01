@@ -8,7 +8,7 @@ import pytest
 
 from cad_to_bom import mesh
 from cad_to_bom.cli import main
-from cad_to_bom.project import Project, qty_num, spec_diff
+from cad_to_bom.project import Project, qty_num, qty_unit, spec_diff
 
 EXAMPLE = pathlib.Path(__file__).parents[1] / "examples" / "desk-lamp"
 FX = '\n[fx]\nrates = { CAD = 1.40, GBP = 0.80, EUR = 0.90 }\n'
@@ -36,6 +36,8 @@ def test_mesh_box(tmp_path):
 def test_qty():
     assert qty_num(4) == 4 and qty_num("2 + 1") == 3 and qty_num("~60") == 60 and qty_num("1 m") == 1
     assert qty_num("—") is None
+    assert qty_unit("~375 g") == "g" and qty_unit("1 m") == "m" and qty_unit("4") == "" and qty_unit("2 pcs") == "pcs"
+    assert qty_unit("4 + 2") == ""
 
 
 def test_spec_diff():
@@ -57,6 +59,17 @@ def test_items_and_costs(proj):
     led = item(r, "LED")
     assert led["cost"]["line"] == pytest.approx(6.50 / 0.80) and led["cost"]["approx"]
     assert r["totals"]["all"] > 0 and r["totals"]["unpriced"] == 2
+
+
+def test_units_and_buy(proj):
+    t = proj.config.read_text()
+    t = t.replace('qty = "1 m"\nname = "2-core cable, 0.5 mm²"',
+                  'qty = "3 m"\nname = "2-core cable, 0.5 mm²"\n\n  [[parts.links]]\n  market = "amazon.com"\n  url = "https://example.com/cable-5m"\n  price = 7.0')
+    t = t.replace('name = "Rubber foot, 12 mm"', 'name = "Rubber foot, 12 mm"\nbuy = 2\n\n  [[parts.links]]\n  market = "amazon.com"\n  url = "https://example.com/feet"\n  price = 3.0')
+    proj.config.write_text(t)
+    r = proj.report()
+    assert item(r, "2-core")["cost"]["packs"] == 1 and item(r, "2-core")["cost"]["line"] == pytest.approx(7.0)
+    assert item(r, "Rubber foot")["cost"]["line"] == pytest.approx(6.0)
 
 
 def test_approve_alternative_and_change_resets(proj):
