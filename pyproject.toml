@@ -20,6 +20,12 @@ classifiers = [
 ]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/moaazsidat/cad-to-bom"
+Source = "https://github.com/moaazsidat/cad-to-bom"
+Issues = "https://github.com/moaazsidat/cad-to-bom/issues"
+Changelog = "https://github.com/moaazsidat/cad-to-bom/releases"
+
 [project.scripts]
 cad-to-bom = "cad_to_bom.cli:main"
 
