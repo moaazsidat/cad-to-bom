@@ -142,3 +142,10 @@ def test_skill_version_parse():
     from cad_to_bom.agent import skill_version
     assert skill_version("Written for `cad-to-bom==0.2.0`. Before") == "0.2.0"
     assert skill_version("nothing here") is None
+
+
+def test_mcmaster_market():
+    from cad_to_bom import markets
+    m = markets.resolve("mcmaster")
+    assert m["name"] == "McMaster-Carr" and m["currency"] == "USD"
+    assert markets.search_url(m, "608 bearing") == "https://www.mcmaster.com/608%20bearing/"

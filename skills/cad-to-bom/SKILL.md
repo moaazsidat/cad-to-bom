@@ -1,6 +1,6 @@
 ---
 name: cad-to-bom
-description: Builds and keeps a bill of materials, build checklist and cost tracker for a hardware project with the cad-to-bom CLI - bought parts with shop listings (Amazon, AliExpress, any shop), 3D printed parts from STL/3MF exports, spec checks on substitutes, costs in any currency. Use when the person wants a BOM or parts list, wants parts found or priced, wants a listing or substitute checked against specs, or asks what is left to buy and what it costs. Designing the part itself is text-to-cad's cad skill.
+description: Builds and keeps a bill of materials, build checklist and cost tracker for a hardware project with the cad-to-bom CLI - bought parts with shop listings (Amazon, AliExpress, McMaster-Carr, any shop), 3D printed parts from STL/3MF exports, spec checks on substitutes, costs in any currency. Use when the person wants a BOM or parts list, wants parts found or priced, wants a listing or substitute checked against specs, or asks what is left to buy and what it costs. Designing the part itself is text-to-cad's cad skill.
 license: MIT
 metadata:
   repository: moaazsidat/cad-to-bom

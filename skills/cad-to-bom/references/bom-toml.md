@@ -51,14 +51,16 @@ rates = { CAD = 1.40, GBP = 0.79 }                # optional: pin rates per USD,
 ## Markets
 
 Built in: `amazon.com`, `.ca`, `.co.uk`, `.de`, `.fr`, `.it`, `.es`, `.nl`, `.se`, `.pl`, `.co.jp`, `.com.au`, `.in`,
-`.com.mx`, `.com.br`, `.sg`, `.ae`, and `aliexpress`. Add or override any:
+`.com.mx`, `.com.br`, `.sg`, `.ae`, `aliexpress` and `mcmaster` (McMaster-Carr, USD). Add or override any:
 
 ```toml
 markets = [
   "amazon.co.uk",
   { id = "aliexpress", currency = "EUR" },        # the currency the person's AliExpress shows
-  { id = "mcmaster", name = "McMaster-Carr", currency = "USD", search = "https://www.mcmaster.com/{q}" },
+  { id = "digikey", name = "DigiKey", currency = "USD", search = "https://www.digikey.com/en/products/result?keywords={q}" },
 ]
 ```
 
-Pick the markets the person actually buys from: their country's Amazon, plus AliExpress for cheap parts.
+Pick the markets the person actually buys from: their country's Amazon, plus AliExpress for cheap parts and `mcmaster` for
+hardware with exact specs (bearings, fasteners, shafting, springs). `search` takes `{q}` (form-encoded) or `{q_path}`
+(for a URL path).
