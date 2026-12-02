@@ -24,13 +24,14 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-siz
 button,input,select,textarea{font:inherit;color:inherit}
 .top{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .top::-webkit-scrollbar{display:none}
-.top>*{flex:none}
+.top>*,.ctl>*{flex:none}
 .brand{font-weight:600;margin-right:6px;white-space:nowrap}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;flex-wrap:nowrap}
 .seg button{border:0;background:none;padding:4px 9px;border-radius:6px;cursor:pointer;color:var(--mute);white-space:nowrap}
 .seg button:hover{color:var(--ink)}
 .seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.top>.search{flex:1 1 160px;min-width:120px;max-width:300px;position:relative}
+.ctl{display:contents}
+.top .search{flex:1 1 160px;min-width:120px;max-width:300px;position:relative}
 .search input,.sel{width:100%;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);outline:none}
 .search input{padding-left:28px}
 .search input:focus,.sel:focus{border-color:var(--faint)}
@@ -137,12 +138,14 @@ textarea.n{min-height:70px;resize:vertical;font-size:var(--text-ui)}
 code{font-family:var(--mono);font-size:var(--text-tiny)}
 /* phones: the bar scrolls sideways, each part is a card, the side panel is a bottom sheet */
 @media (max-width:640px){
-  .top{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .top::-webkit-scrollbar{display:none}
+  .top{flex-wrap:wrap;overflow:visible;padding:8px 10px;gap:8px 6px}
+  .top>.brand{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctl{display:flex;order:2;flex:1 0 100%;gap:6px;overflow-x:auto;margin:0 -10px;padding:0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ctl::-webkit-scrollbar{display:none}
   .seg{flex-wrap:nowrap;flex:none}.seg button{padding:6px 11px}
-  .search{flex:none;width:180px;min-width:0}.search input,.sel{padding:7px 10px}
+  .search{flex:none;width:180px;min-width:0}.search input,.sel{padding:7px 10px}.sel{padding-right:28px}
   .search input{padding-left:28px}.sel{flex:none}
-  .status{margin-left:0;flex:none;white-space:nowrap}
+  .status{margin-left:auto;flex:none;white-space:nowrap;position:static;margin-right:0;padding:0;box-shadow:none;background:none}
   .list{-webkit-overflow-scrolling:touch}
   thead{display:none}
   table,tbody{display:block}
@@ -176,12 +179,12 @@ code{font-family:var(--mono);font-size:var(--text-tiny)}
 <body>
 <div class="top">
   <span class="brand" id="title">cad-to-bom</span>
-  <select class="sel" id="segSec" title="Section"></select>
+  <div class="ctl"><select class="sel" id="segSec" title="Section"></select>
   <div class="seg" id="segKind"><button data-v="all" class="on">All</button><button data-v="bought" title="Off-the-shelf parts">Bought</button><button data-v="printed" title="3D printed parts">Printed</button></div>
   <div class="seg" id="segShow"><button data-v="all" class="on">Any</button><button data-v="todo">To buy</button><button data-v="ordered">Ordered</button><button data-v="have">Have</button><button data-v="noted">Notes</button><button data-v="unpriced">No price</button><button data-v="review">Review</button></div>
   <label class="search"><svg width="13" height="13" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="q" placeholder="Search parts, notes…  ( / )"></label>
   <select class="sel" id="sort" title="Sort"><option value="section">Sort: section</option><option value="name">Sort: name</option><option value="cost">Sort: cost</option><option value="status">Sort: status</option><option value="qty">Sort: qty</option></select>
-  <select class="sel" id="cur" title="Currency"></select>
+  <select class="sel" id="cur" title="Currency"></select></div>
   <div class="status"><span id="saved"></span><span class="money" id="money"></span>
     <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ringv" cx="18" cy="18" r="15" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100" transform="rotate(-90 18 18)" pathLength="100"/></svg><span id="tot"></span></div>
 </div>
