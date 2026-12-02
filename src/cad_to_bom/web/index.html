@@ -74,13 +74,13 @@ td.brk{display:none}
 .ds .usr{color:var(--ink);opacity:.8}
 .dim{font-family:var(--mono);font-size:var(--text-tiny);color:var(--faint)}
 .mk{width:132px}
-.chip{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);padding:3px 7px 3px 4px;border:1px solid var(--line);border-radius:7px;background:var(--panel);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);padding:3px 7px 3px 4px;border:1px solid var(--line);border-radius:7px;background:var(--panel);white-space:nowrap;box-sizing:border-box;min-height:28px}
 .chip:hover{border-color:var(--faint)}
 .chip.pick{border-color:var(--acc)}
 .bd{width:18px;height:18px;border-radius:4px;display:grid;place-content:center;flex:none;color:#fff;font:700 11px/1 Arial,sans-serif}
 .pr{font-family:var(--mono);font-size:var(--text-xs)}
 .pk{font-size:var(--text-tiny);color:var(--faint)}
-.find{color:var(--faint);font-size:var(--text-xs);text-decoration:none;border:1px dashed var(--line);border-radius:7px;padding:3px 8px}
+.find{color:var(--faint);font-size:var(--text-xs);text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box;min-height:28px;border:1px dashed var(--line);border-radius:7px;padding:3px 8px}
 .find:hover{color:var(--ink);border-color:var(--faint)}
 .note{width:22%;min-width:160px}
 .note textarea{width:100%;min-height:28px;height:28px;resize:vertical;border:1px solid transparent;border-radius:6px;background:transparent;padding:4px 6px;font-size:var(--text-xs);line-height:1.35;outline:none}
@@ -165,7 +165,7 @@ code{font-family:var(--mono);font-size:var(--text-tiny)}
   tr.it td[colspan]{order:6;flex:1 1 100%}
   tr.it td.note{order:7;flex:1 1 100%}
   .note textarea{height:34px;min-height:34px;padding:6px 8px;border-color:var(--line)}
-  .chip,.find{padding:5px 9px 5px 5px}.find{padding:5px 10px}
+  .chip,.find{padding:5px 9px 5px 5px}.find{padding:5px 10px}.chip,.find{min-height:38px}
   .side.open{inset:auto 0 0 0;height:88vh;height:88dvh;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);border-left:0}
   .side .sh{position:sticky;top:0;z-index:3;background:var(--panel)}
   .close{font-size:20px;padding:4px 8px;margin:-4px -6px 0 0}
