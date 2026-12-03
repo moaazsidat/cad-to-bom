@@ -149,3 +149,11 @@ def test_mcmaster_market():
     m = markets.resolve("mcmaster")
     assert m["name"] == "McMaster-Carr" and m["currency"] == "USD"
     assert markets.search_url(m, "608 bearing") == "https://www.mcmaster.com/608%20bearing/"
+
+
+def test_unknown_top_level_key(tmp_path):
+    import pytest
+    from cad_to_bom.project import Project
+    (tmp_path / "bom.toml").write_text('title = "x"\n[[part]]\nname = "a"\nqty = 1\n')
+    with pytest.raises(ValueError, match="did you mean 'parts'"):
+        Project(tmp_path / "bom.toml", offline=True).cfg()

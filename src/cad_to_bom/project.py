@@ -63,6 +63,11 @@ def qty_unit(q):
     return m.group(1).lower().strip(".") if m else ""
 
 
+TOP_KEYS = {"title", "currency", "markets", "sections", "parts", "printed", "printing", "fx"}
+TYPOS = {"part": "parts", "section": "sections", "market": "markets", "print": "printed", "prints": "printed",
+         "rates": "fx", "name": "title"}
+
+
 class Project:
     def __init__(self, config, offline=False):
         self.config = pathlib.Path(config).resolve()
@@ -78,6 +83,12 @@ class Project:
     def cfg(self):
         with open(self.config, "rb") as f:
             c = tomllib.load(f)
+        unknown = sorted(set(c) - TOP_KEYS)
+        if unknown:
+            hints = {k: TYPOS[k] for k in unknown if k in TYPOS}
+            raise ValueError(f"{self.config}: unknown key{'s' * (len(unknown) > 1)} " + ", ".join(
+                f"{k!r}" + (f" (did you mean {hints[k]!r}?)" if k in hints else "") for k in unknown)
+                + "; top-level keys are " + ", ".join(sorted(TOP_KEYS)))
         c.setdefault("title", self.root.name)
         c.setdefault("currency", "USD")
         c["markets"] = [mk.resolve(m) for m in c.get("markets", ["amazon.com", "aliexpress"])]

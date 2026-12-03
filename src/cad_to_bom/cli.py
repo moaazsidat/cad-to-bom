@@ -4,6 +4,7 @@ import json
 import pathlib
 import re
 import sys
+import tomllib
 import webbrowser
 
 from . import __version__
@@ -246,7 +247,10 @@ def main(argv=None):
     s = p("update", cmd_update, "upgrade cad-to-bom with uv and refresh the agent skill", config=False)
     s.add_argument("--skill-only", action="store_true", help="only refresh the agent skill")
     a = ap.parse_args(argv)
-    a.fn(a)
+    try:
+        a.fn(a)
+    except (ValueError, tomllib.TOMLDecodeError) as e:
+        sys.exit(f"cad-to-bom: {e}")
 
 
 if __name__ == "__main__":
