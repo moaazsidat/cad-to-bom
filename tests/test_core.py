@@ -157,3 +157,14 @@ def test_unknown_top_level_key(tmp_path):
     (tmp_path / "bom.toml").write_text('title = "x"\n[[part]]\nname = "a"\nqty = 1\n')
     with pytest.raises(ValueError, match="did you mean 'parts'"):
         Project(tmp_path / "bom.toml", offline=True).cfg()
+
+
+def test_unknown_nested_keys(tmp_path):
+    import pytest
+    from cad_to_bom.project import Project
+    (tmp_path / "bom.toml").write_text('[[parts]]\nname = "a"\nqtty = 1\n[[parts.links]]\nmarket = "aliexpress"\n'
+                                       'url = "https://x"\ncost = 2\n[[parts]]\nqty = 1\n')
+    with pytest.raises(ValueError) as e:
+        Project(tmp_path / "bom.toml", offline=True).cfg()
+    m = str(e.value)
+    assert "parts[0] (a): 'qtty'" in m and "did you mean 'price'" in m and "parts[1]: needs a name" in m

@@ -64,8 +64,51 @@ def qty_unit(q):
 
 
 TOP_KEYS = {"title", "currency", "markets", "sections", "parts", "printed", "printing", "fx"}
+KEYS = {
+    "sections": {"id", "title"},
+    "parts": {"section", "name", "qty", "buy", "notes", "search", "id", "specs", "links"},
+    "parts.links": {"id", "market", "url", "price", "currency", "pack", "title", "note", "from", "role", "specs",
+                    "checked", "verdict", "reason"},
+    "printed": {"paths", "qty", "material", "section", "notes"},
+    "printing": {"material", "density", "fill", "price_per_kg", "currency"},
+    "fx": {"rates"},
+}
 TYPOS = {"part": "parts", "section": "sections", "market": "markets", "print": "printed", "prints": "printed",
-         "rates": "fx", "name": "title"}
+         "rates": "fx", "name": "title", "link": "links", "quantity": "qty", "note": "notes", "spec": "specs",
+         "path": "paths", "notes": "note", "cost": "price", "per_kg": "price_per_kg"}
+
+
+def _check_keys(c, where):
+    """Raise ValueError naming every key bom.toml doesn't use, with a likely fix."""
+    bad = []
+
+    def look(d, allowed, at):
+        if not isinstance(d, dict):
+            bad.append(f"{at} should be a table")
+            return
+        for k in sorted(set(d) - allowed):
+            hint = TYPOS.get(k)
+            bad.append(f"{at}: {k!r}" + (f" (did you mean {hint!r}?)" if hint in allowed else "")
+                       + f"; allowed: {', '.join(sorted(allowed))}")
+
+    look(c, TOP_KEYS, "top level")
+    for i, s in enumerate(c.get("sections", [])):
+        look(s, KEYS["sections"], f"sections[{i}]")
+    for i, p in enumerate(c.get("parts", [])):
+        at = f"parts[{i}]" + (f" ({p.get('name')})" if isinstance(p, dict) and p.get("name") else "")
+        look(p, KEYS["parts"], at)
+        if isinstance(p, dict):
+            if "name" not in p:
+                bad.append(f"{at}: needs a name")
+            for j, l in enumerate(p.get("links", [])):
+                look(l, KEYS["parts.links"], f"{at} links[{j}]")
+    for i, g in enumerate(c.get("printed", [])):
+        look(g, KEYS["printed"], f"printed[{i}]")
+    for k in ("printing", "fx"):
+        if k in c:
+            look(c[k], KEYS[k], k)
+    if bad:
+        raise ValueError(f"{where}: " + ("a problem" if len(bad) == 1 else f"{len(bad)} problems") + "\n  " + "\n  ".join(bad))
 
 
 class Project:
@@ -83,12 +126,7 @@ class Project:
     def cfg(self):
         with open(self.config, "rb") as f:
             c = tomllib.load(f)
-        unknown = sorted(set(c) - TOP_KEYS)
-        if unknown:
-            hints = {k: TYPOS[k] for k in unknown if k in TYPOS}
-            raise ValueError(f"{self.config}: unknown key{'s' * (len(unknown) > 1)} " + ", ".join(
-                f"{k!r}" + (f" (did you mean {hints[k]!r}?)" if k in hints else "") for k in unknown)
-                + "; top-level keys are " + ", ".join(sorted(TOP_KEYS)))
+        _check_keys(c, self.config)
         c.setdefault("title", self.root.name)
         c.setdefault("currency", "USD")
         c["markets"] = [mk.resolve(m) for m in c.get("markets", ["amazon.com", "aliexpress"])]

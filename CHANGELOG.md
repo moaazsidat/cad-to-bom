@@ -7,7 +7,8 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ### Changed
 - `bom.toml` with an unknown top-level key (say `[[part]]` for `[[parts]]`) is an error naming the key and its
-  likely fix, instead of being silently ignored. Config errors print one line, not a traceback.
+  likely fix, instead of being silently ignored; so is
+  an unknown key in a section, part, listing, `[[printed]]`, `[printing]` or `[fx]`, and a part with no name. Config errors print one line, not a traceback.
 
 ## 0.2.1 - 2026-12-02
 
