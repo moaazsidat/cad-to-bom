@@ -5,6 +5,8 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-02
+
 ### Changed
 - `bom.toml` with an unknown top-level key (say `[[part]]` for `[[parts]]`) is an error naming the key and its
   likely fix, instead of being silently ignored; so is
