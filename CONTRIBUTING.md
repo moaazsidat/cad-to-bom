@@ -46,3 +46,5 @@ Then ask it for a parts list in `examples/desk-lamp`, and watch which commands i
 `VERSION` is the one version. `python3 scripts/sync_version.py` writes it into `pyproject.toml`, the package, the
 skill's Setup block and every plugin manifest; CI fails if they disagree. See
 [docs/contributing/releases.md](docs/contributing/releases.md).
+
+Add a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) for any change a user or agent would notice.

@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to cad-to-bom. Versions follow [semver](https://semver.org); see
+[docs/contributing/releases.md](docs/contributing/releases.md).
+
+## Unreleased
+
+## 0.2.1 - 2026-12-02
+
+### Added
+- McMaster-Carr as a built-in market: `markets = [..., "mcmaster"]` (USD).
+- Market `search` URLs can use `{q_path}`, the query percent-encoded for a URL path, as well as `{q}`.
+
+### Changed
+- Page on phones: the title and totals sit on one row, with the filters scrolling on their own row below.
+- Find buttons are the same height as listing chips; space above the note on phones; dropdown carets no longer
+  overlap their text.
+
+## 0.2.0 - 2026-12-01
+
+### Added
+- `cad-to-bom doctor` checks the install, the skill in agent folders and a project; `cad-to-bom update` upgrades
+  with uv and refreshes the skill (`--skill-only`).
+- Plugin manifests for Claude Code, Codex, Cursor and Gemini; the skill gets `references/`, an OpenAI agent file
+  and a versioned Setup block.
+- One-line installers at cadtobom.dev (`install.sh`, `install.ps1`).
+
+### Changed
+- The page: system font stacks and a four-step type scale, square status checkboxes, a phone layout (part cards,
+  bottom-sheet panel), a section dropdown and a one-row header.
+
+## 0.1.2 - 2026-12-01
+
+### Changed
+- The note column is back in the table, inline, and autosaves without losing focus.
+
+## 0.1.1 - 2026-12-01
+
+### Fixed
+- A quantity with a unit ("375 g", "2 m") is one listing, not that many; `buy = n` sets the listing count.
+
+## 0.1.0 - 2026-12-01
+
+First release: BOM checklist, listings with alternatives and spec checks, currencies, costs, 3D previews.

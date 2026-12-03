@@ -20,6 +20,7 @@ cad-to-bom is a bill of materials, build checklist and cost tracker for CAD proj
 | `examples/desk-lamp/` | An example project. |
 | `docs/` | Install guide, and `contributing/` (writing the skill, releases). |
 | `tests/` | pytest. |
+| `CHANGELOG.md` | What changed in each release; `Unreleased` at the top. |
 
 The website and installers live in a separate repository, [moaazsidat/cadtobom.dev](https://github.com/moaazsidat/cadtobom.dev).
 
@@ -41,6 +42,7 @@ The website and installers live in a separate repository, [moaazsidat/cadtobom.d
   Change its `name` and `description` only with the maintainer's approval.
 - Never bump `VERSION` during other work, and never edit a version anywhere else: run `scripts/sync_version.py`.
 - The skill on cadtobom.dev is never ahead of PyPI.
+- A change a user or agent would notice gets a line under `Unreleased` in `CHANGELOG.md`.
 
 ## Checks
 
