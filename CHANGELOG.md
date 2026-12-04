@@ -5,6 +5,14 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ## Unreleased
 
+### Added
+- DigiKey (`digikey`) and Mouser (`mouser`) as built-in markets, in USD.
+
+### Changed
+- Built-in markets get a column each on the page; shops added in `bom.toml` share one "Other" column, where
+  each listing and Find button names its shop.
+- On phones every listing and Find button shows its shop's badge and name.
+
 ## 0.3.0 - 2026-12-02
 
 ### Changed

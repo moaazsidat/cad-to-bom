@@ -51,16 +51,17 @@ rates = { CAD = 1.40, GBP = 0.79 }                # optional: pin rates per USD,
 ## Markets
 
 Built in: `amazon.com`, `.ca`, `.co.uk`, `.de`, `.fr`, `.it`, `.es`, `.nl`, `.se`, `.pl`, `.co.jp`, `.com.au`, `.in`,
-`.com.mx`, `.com.br`, `.sg`, `.ae`, `aliexpress` and `mcmaster` (McMaster-Carr, USD). Add or override any:
+`.com.mx`, `.com.br`, `.sg`, `.ae`, `aliexpress`, `mcmaster` (McMaster-Carr), `digikey` and `mouser` (all three USD). Add or
+override any; shops you add share one "Other" column on the page:
 
 ```toml
 markets = [
   "amazon.co.uk",
   { id = "aliexpress", currency = "EUR" },        # the currency the person's AliExpress shows
-  { id = "digikey", name = "DigiKey", currency = "USD", search = "https://www.digikey.com/en/products/result?keywords={q}" },
+  { id = "lcsc", name = "LCSC", currency = "USD", search = "https://www.lcsc.com/search?q={q}" },
 ]
 ```
 
 Pick the markets the person actually buys from: their country's Amazon, plus AliExpress for cheap parts and `mcmaster` for
-hardware with exact specs (bearings, fasteners, shafting, springs). `search` takes `{q}` (form-encoded) or `{q_path}`
+hardware with exact specs (bearings, fasteners, shafting, springs), `digikey` or `mouser` for electronics. `search` takes `{q}` (form-encoded) or `{q_path}`
 (for a URL path).

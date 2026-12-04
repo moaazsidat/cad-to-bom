@@ -168,3 +168,12 @@ def test_unknown_nested_keys(tmp_path):
         Project(tmp_path / "bom.toml", offline=True).cfg()
     m = str(e.value)
     assert "parts[0] (a): 'qtty'" in m and "did you mean 'price'" in m and "parts[1]: needs a name" in m
+
+
+def test_builtin_flag_and_new_markets():
+    from cad_to_bom import markets
+    for mid, name in (("digikey", "DigiKey"), ("mouser", "Mouser")):
+        m = markets.resolve(mid)
+        assert m["name"] == name and m["builtin"] and "{q}" in m["search"]
+    assert markets.resolve({"id": "mcmaster", "currency": "CAD"})["builtin"]
+    assert not markets.resolve({"id": "lcsc", "currency": "USD", "search": "https://x/{q}"})["builtin"]

@@ -77,7 +77,10 @@ td.brk{display:none}
 .chip{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);padding:3px 7px 3px 4px;border:1px solid var(--line);border-radius:7px;background:var(--panel);white-space:nowrap;box-sizing:border-box;min-height:28px}
 .chip:hover{border-color:var(--faint)}
 .chip.pick{border-color:var(--acc)}
-.bd{width:18px;height:18px;border-radius:4px;display:grid;place-content:center;flex:none;color:#fff;font:700 11px/1 Arial,sans-serif}
+.mc+.mc{margin-top:4px}
+.mn,.find .bd{display:none}.oth .mn{display:inline}.oth .find .bd{display:grid}
+.find .bd{width:auto;min-width:16px;height:16px;font-size:10px;opacity:.75}.find{gap:5px}
+.bd{min-width:18px;padding:0 3px;box-sizing:border-box;width:auto;height:18px;border-radius:4px;display:grid;place-content:center;flex:none;color:#fff;font:700 11px/1 Arial,sans-serif}
 .pr{font-family:var(--mono);font-size:var(--text-xs)}
 .pk{font-size:var(--text-tiny);color:var(--faint)}
 .find{color:var(--faint);font-size:var(--text-xs);text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box;min-height:28px;border:1px dashed var(--line);border-radius:7px;padding:3px 8px}
@@ -162,6 +165,9 @@ code{font-family:var(--mono);font-size:var(--text-tiny)}
   tr.it td.brk{order:5;display:block;flex-basis:100%;height:0}
   tr.it td.mk{order:6;flex:0 0 auto}
   tr.it td.mk:empty{display:none}
+  tr.it td.mk.oth{display:flex;flex-wrap:wrap;gap:6px}
+  .mn{display:inline}.find .bd{display:grid}.mc+.mc{margin-top:0}
+  .find>span:not(.mn):not(.bd){display:none}.find .mn{font-size:0}.find .mn b{font-size:var(--text-xs);font-weight:inherit}
   tr.it td[colspan]{order:6;flex:1 1 100%}
   tr.it td.note{order:7;flex:1 1 100%;margin-top:6px}
   .note textarea{height:34px;min-height:34px;padding:6px 8px;border-color:var(--line)}
@@ -212,6 +218,9 @@ async function post(id,patch){
     if(!r.ok)throw new Error((await r.json()).error||r.status);await load();flash("Saved");render();side();
   }catch(e){flash("Not saved: "+e.message,true);}}
 const mkt=id=>R.markets.find(m=>m.id===id)||{id,name:id,badge:id[0].toUpperCase(),color:"#5b6470"};
+// a column per built-in market; shops added in bom.toml share one "Other" column
+const cols=()=>{const b=R.markets.filter(m=>m.builtin!==false),o=R.markets.filter(m=>m.builtin===false);
+  return [...b.map(m=>({ms:[m],name:m.name})),...(o.length?[{ms:o,name:o.length===1?o[0].name:"Other",oth:true}]:[])];};
 const badge=m=>`<span class="bd" style="background:${esc(m.color)}">${esc(m.badge)}</span>`;
 function vis(it){
   if(F.sec!=="all"&&it.section!==F.sec)return false;
@@ -224,17 +233,17 @@ function vis(it){
 const fmtL=l=>l.unit!=null?(l.from?"from ":"")+(l.approx?"≈":"")+money(l.unit):"view";
 const VLAB={unverified:"Unverified",approved:"Approved",rejected:"Rejected"};
 function chip(it,m){const ls=(it.listings||[]).filter(l=>l.market===m.id);
-  if(!ls.length)return it.search_urls?.[m.id]?`<a class="find" href="${esc(it.search_urls[m.id])}" target="_blank" rel="noopener noreferrer" title="Search ${esc(m.name)}">Find</a>`:"";
+  if(!ls.length)return it.search_urls?.[m.id]?`<a class="find" href="${esc(it.search_urls[m.id])}" target="_blank" rel="noopener noreferrer" title="Search ${esc(m.name)}">${badge(m)}<span>Find</span><span class="mn">on <b>${esc(m.name)}</b></span></a>`:"";
   const l=ls.find(x=>x.id===it.pick)||ls.find(x=>x.role==="original"&&x.verdict!=="rejected")||ls.find(x=>x.usable)||ls[0];
   const rv=ls.filter(x=>x.review).length,alts=ls.length-1;
   const tip=[l.role==="alt"?"Alternative":"Original",VLAB[l.verdict],l.title,l.price!=null?`${l.from?"from ":""}${money(l.price,l.currency)}${l.pack>1?" for "+l.pack:""}`:"",
     l.diffs.length?"differs: "+l.diffs.map(d=>`${d.key} ${d.got??"?"} (want ${d.want})`).join(", "):"",l.note,l.checked?"checked "+l.checked:""].filter(Boolean).join(" · ");
-  return `<a class="chip${it.pick===l.id?" pick":""}${l.verdict==="rejected"?" rej":""}" href="${esc(l.url||it.search_urls?.[m.id]||"#")}" target="_blank" rel="noopener noreferrer" title="${esc(tip)}">${badge(m)}<span><span class="pr">${esc(fmtL(l))}</span>${l.pack>1?` <span class="pk">/ea·${l.pack}pk</span>`:""}</span></a>`
+  return `<a class="chip${it.pick===l.id?" pick":""}${l.verdict==="rejected"?" rej":""}" href="${esc(l.url||it.search_urls?.[m.id]||"#")}" target="_blank" rel="noopener noreferrer" title="${esc(tip)}">${badge(m)}<span class="mn">${esc(m.name)}</span><span><span class="pr">${esc(fmtL(l))}</span>${l.pack>1?` <span class="pk">/ea·${l.pack}pk</span>`:""}</span></a>`
     +(rv||alts>0?`<div class="cf">${rv?`<span class="flag" title="${rv} listing(s) need review: an alternative or specs that differ">⚑ review</span>`:""}${alts>0?`<span class="pk">+${alts} alt</span>`:""}</div>`:"");}
 function row(it){const tr=document.createElement("tr");tr.className=`it ${it.kind} ${it.status}`+(SEL===it.id?" on":"");tr.dataset.id=it.id;
   const mid=it.kind==="printed"
-    ?`<td colspan="${R.markets.length}"><span class="dim">${it.bbox?it.bbox.map(v=>Math.round(v)).join(" × ")+" mm":""}${it.grams?` · ~${Math.round(it.grams)} g ${esc(it.material)}`:""}</span></td>`
-    :R.markets.map(m=>`<td class="mk">${chip(it,m)}</td>`).join("");
+    ?`<td colspan="${cols().length}"><span class="dim">${it.bbox?it.bbox.map(v=>Math.round(v)).join(" × ")+" mm":""}${it.grams?` · ~${Math.round(it.grams)} g ${esc(it.material)}`:""}</span></td>`
+    :cols().map(c=>`<td class="mk${c.oth?" oth":""}">${c.ms.map(m=>{const h=chip(it,m);return h?`<div class="mc">${h}</div>`:"";}).join("")}</td>`).join("");
   const c=it.cost;
   tr.innerHTML=`<td class="st"><button class="pill ${it.status}" title="${STLAB[it.status]} (click to change)"></button></td><td class="qty">${esc(it.qty)}</td>
     <td class="pn"><div class="nm">${esc(it.name)}</div><div class="ds">${esc(it.notes)}</div></td>${mid}
@@ -255,17 +264,17 @@ async function saveNote(id,note){
 function sorted(its){const k=F.sort,o={todo:0,ordered:1,have:2};
   return [...its].sort(k==="name"?(a,b)=>a.name.localeCompare(b.name):k==="cost"?(a,b)=>(b.cost?.line??-1)-(a.cost?.line??-1):k==="status"?(a,b)=>o[a.status]-o[b.status]:k==="qty"?(a,b)=>(qn(b.qty)??-1)-(qn(a.qty)??-1):()=>0);}
 function render(){
-  const cols=3+R.markets.length+2;
-  $("#th").innerHTML=`<tr><th class="st"></th><th>Qty</th><th>Part</th>${R.markets.map(m=>`<th class="mk">${esc(m.name)}</th>`).join("")}<th class="r">Cost</th><th class="note">Note</th></tr>`;
+  const ncol=3+cols().length+2;
+  $("#th").innerHTML=`<tr><th class="st"></th><th>Qty</th><th>Part</th>${cols().map(c=>`<th class="mk">${esc(c.name)}</th>`).join("")}<th class="r">Cost</th><th class="note">Note</th></tr>`;
   const tb=$("#tb");tb.innerHTML="";const shown=R.items.filter(vis);
-  if(!shown.length){tb.innerHTML=`<tr><td colspan="${cols}" class="empty">No parts match.</td></tr>`;}
+  if(!shown.length){tb.innerHTML=`<tr><td colspan="${ncol}" class="empty">No parts match.</td></tr>`;}
   else if(F.sort==="section"){
     for(const sec of R.sections){const its=shown.filter(i=>i.section===sec.id);if(!its.length)continue;
       const all=R.items.filter(i=>i.section===sec.id),d=all.filter(i=>i.status==="have").length,t=R.totals.sections[sec.id];
       const g=document.createElement("tr");g.className="grp";
-      g.innerHTML=`<td colspan="${cols}"><span class="gt">${esc(sec.title)}</span><span class="gc">${d} / ${all.length}</span><span class="bar"><i style="width:${100*d/all.length}%"></i></span>${t?`<span class="gm">${money(t.all)}</span>`:""}</td>`;tb.appendChild(g);
+      g.innerHTML=`<td colspan="${ncol}"><span class="gt">${esc(sec.title)}</span><span class="gc">${d} / ${all.length}</span><span class="bar"><i style="width:${100*d/all.length}%"></i></span>${t?`<span class="gm">${money(t.all)}</span>`:""}</td>`;tb.appendChild(g);
       for(const [k,lab] of [["bought","Off the shelf"],["printed","3D printed"]]){const ks=its.filter(i=>i.kind===k);if(!ks.length)continue;
-        const h=document.createElement("tr");h.className="sub";h.innerHTML=`<td colspan="${cols}">${lab} · ${ks.length}</td>`;tb.appendChild(h);ks.forEach(i=>tb.appendChild(row(i)));}}
+        const h=document.createElement("tr");h.className="sub";h.innerHTML=`<td colspan="${ncol}">${lab} · ${ks.length}</td>`;tb.appendChild(h);ks.forEach(i=>tb.appendChild(row(i)));}}
   } else sorted(shown).forEach(i=>tb.appendChild(row(i)));
   const n=R.items.filter(i=>i.status==="have").length,t=R.items.length,T=R.totals;
   $("#tot").textContent=`${n} / ${t}`;$("#ringv").setAttribute("stroke-dasharray",`${t?100*n/t:0} 100`);

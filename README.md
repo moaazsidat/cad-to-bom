@@ -52,7 +52,7 @@ The agent writes `bom.toml`, finds listings with its browser and records them wi
 
 ## Features
 
-- [Bought parts](#bomtoml) from `bom.toml`, each linked to listings in any Amazon store, AliExpress, McMaster-Carr or a shop you add.
+- [Bought parts](#bomtoml) from `bom.toml`, each linked to listings in any Amazon store, AliExpress, McMaster-Carr, DigiKey, Mouser or a shop you add.
 - [Printed parts](#using-it-with-text-to-cad) from your STL and 3MF exports, each with a 3D preview, its size and a filament cost estimate.
 - [Spec checks](#alternatives-spec-checks-and-approval): alternatives sit beside the original listing. Listings that don't match the part's specs are flagged and stay out of the total until you approve them.
 - [Costs](#costs) in any [currency](#currencies), with pack sizes handled: 4 screws from a 100-pack costs the whole pack.
@@ -112,15 +112,16 @@ The built-in marketplaces are:
 
 - Amazon: `amazon.com`, `amazon.ca`, `amazon.co.uk`, `amazon.de`, `amazon.fr`, `amazon.it`, `amazon.es`, `amazon.nl`, `amazon.se`, `amazon.pl`, `amazon.co.jp`, `amazon.com.au`, `amazon.in`, `amazon.com.mx`, `amazon.com.br`, `amazon.sg`, `amazon.ae`
 - `aliexpress`
-- `mcmaster` (McMaster-Carr, USD)
+- `mcmaster` (McMaster-Carr), `digikey` (DigiKey), `mouser` (Mouser), all in USD
 
-You can add any other shop, or override a built-in one:
+You can add any other shop, or override a built-in one. Built-in shops get a column each on the page; shops you
+add share one "Other" column.
 
 ```toml
 markets = [
   "amazon.co.uk",
   { id = "aliexpress", currency = "EUR" },        # the currency your AliExpress account shows
-  { id = "digikey", name = "DigiKey", currency = "USD", search = "https://www.digikey.com/en/products/result?keywords={q}" },
+  { id = "lcsc", name = "LCSC", currency = "USD", search = "https://www.lcsc.com/search?q={q}" },
 ]
 ```
 
