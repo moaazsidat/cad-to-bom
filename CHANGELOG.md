@@ -5,6 +5,8 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ## Unreleased
 
+## 0.3.1 - 2026-12-04
+
 ### Added
 - DigiKey (`digikey`) and Mouser (`mouser`) as built-in markets, in USD.
 

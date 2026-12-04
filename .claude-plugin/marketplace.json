@@ -4,7 +4,7 @@
     "name": "moaazsidat"
   },
   "description": "Parts lists for CAD projects",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "metadata": {
     "description": "Parts lists for CAD projects"
   },
@@ -13,7 +13,7 @@
       "name": "cad-to-bom",
       "source": "./",
       "description": "The cad-to-bom plugin gives your agent a bill of materials, build checklist and cost tracker for hardware projects: bought parts with listings on Amazon, AliExpress or any shop, 3D printed parts from your STL and 3MF exports, spec checks on substitutes, and costs in any currency.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "author": {
         "name": "moaazsidat"
       },
