@@ -5,6 +5,10 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ## Unreleased
 
+### Fixed
+- Phones: no sideways scrolling when a listing, a long part name or a URL in its notes is wider than the screen;
+  listing chips wrap instead.
+
 ## 0.3.1 - 2026-12-04
 
 ### Added

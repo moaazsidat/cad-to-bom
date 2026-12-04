@@ -166,6 +166,11 @@ code{font-family:var(--mono);font-size:var(--text-tiny)}
   tr.it td.mk{order:6;flex:0 0 auto}
   tr.it td.mk:empty{display:none}
   tr.it td.mk.oth{display:flex;flex-wrap:wrap;gap:6px}
+  tr.it td{min-width:0;max-width:100%}
+  tr.it td.mk,.mc{max-width:100%}
+  .chip,.find{max-width:100%;white-space:normal;flex-wrap:wrap}
+  .pn .nm,.pn .ds{overflow-wrap:anywhere}
+  .list{overflow-x:hidden}
   .mn{display:inline}.find .bd{display:grid}.mc+.mc{margin-top:0}
   .find>span:not(.mn):not(.bd){display:none}.find .mn{font-size:0}.find .mn b{font-size:var(--text-xs);font-weight:inherit}
   tr.it td[colspan]{order:6;flex:1 1 100%}
