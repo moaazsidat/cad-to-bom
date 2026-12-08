@@ -178,6 +178,63 @@ def cmd_import_md(a):
     print("\n".join(out))
 
 
+def _assembly(a):
+    from . import assembly
+    pr = _project(a)
+    rep = assembly.report(pr)
+    if rep is None:
+        sys.exit("cad-to-bom: no guide/guide.json beside bom.toml (and no [[tools]]); write one with text-to-cad's "
+                 "cad.assembly_guide, or set guide = \"<folder>\" in bom.toml")
+    return pr, rep
+
+
+def cmd_assemble(a):
+    pr, rep = _assembly(a)
+    if a.json:
+        return print(json.dumps(rep, indent=1, ensure_ascii=False))
+    p = rep["progress"]
+    print(f"{rep['title']}: {p['collected']}/{p['kit']} collected, {p['done']}/{p['steps']} steps done"
+          + (f", {p['missing']} bought parts not received" if p["missing"] else ""))
+    for k in rep["kit"]:
+        warn = f"  ({k['status']})" if k["kind"] == "bought" and k["status"] != "have" else ""
+        print(f"  [{'x' if k['collected'] else ' '}] {k['item'] or '-':>3}  {str(k['qty']):>5}  {k['kind']:<8} "
+              f"{k['name']}{warn}    {k['key']}")
+    for s in rep["steps"]:
+        items = ", ".join(f"{x['qty']}x {x['id']}" for x in s["items"])
+        print(f"  {'done' if s['done'] else '    '} {s['n']:>2}. {s['title']}  [{items}]")
+    for prob in rep["problems"]:
+        print("  ! " + prob)
+
+
+def cmd_collect(a):
+    from . import assembly
+    pr, rep = _assembly(a)
+    keys = [k["key"] for k in rep["kit"]] if a.all else assembly.resolve_keys(rep, a.items)
+    assembly.update(pr, {"collect": keys, "value": not a.undo})
+    print(f"{'un' if a.undo else ''}collected: " + ", ".join(keys))
+
+
+def cmd_step(a):
+    from . import assembly
+    pr, rep = _assembly(a)
+    known = {s["n"] for s in rep["steps"]}
+    bad = [n for n in a.steps if n not in known]
+    if bad:
+        sys.exit(f"cad-to-bom: no step {bad[0]}; steps are 1-{len(known)}")
+    assembly.update(pr, {"done": a.steps, "value": not a.undo})
+    print(f"step{'s' if len(a.steps) > 1 else ''} {', '.join(map(str, a.steps))} {'not ' if a.undo else ''}done")
+
+
+def cmd_guide_pdf(a):
+    from . import assembly, pdf
+    pr, rep = _assembly(a)
+    if not rep["steps"]:
+        sys.exit("cad-to-bom: the guide has no steps")
+    out = pathlib.Path(a.out) if a.out else assembly.guide_dir(pr) / "assembly-guide.pdf"
+    pdf.write(pr, out)
+    print(out)
+
+
 def cmd_doctor(a):
     from .agent import doctor
     cfg = a.config if (pathlib.Path(a.config).exists() or a.config != "bom.toml") else None
@@ -243,6 +300,17 @@ def main(argv=None):
     s.add_argument("ids", nargs="+")
     s = p("import-md", cmd_import_md, "convert markdown BOM tables to [[parts]] TOML (printed to stdout)", config=False)
     s.add_argument("file")
+    s = p("assemble", cmd_assemble, "the kit to collect and the assembly steps, from the guide the CAD wrote")
+    s.add_argument("--json", action="store_true")
+    s = p("collect", cmd_collect, "mark kit lines collected: item letters, BOM ids or tool names")
+    s.add_argument("items", nargs="*")
+    s.add_argument("--all", action="store_true", help="every line in the kit")
+    s.add_argument("--undo", action="store_true", help="mark them not collected")
+    s = p("step", cmd_step, "mark assembly steps done")
+    s.add_argument("steps", nargs="+", type=int)
+    s.add_argument("--undo", action="store_true", help="mark them not done")
+    s = p("guide-pdf", cmd_guide_pdf, "write the assembly guide as a PDF booklet (needs Chrome or Chromium)")
+    s.add_argument("-o", "--out", help="default: assembly-guide.pdf in the guide folder")
     p("doctor", cmd_doctor, "check the install, the agent skill and (if there is one) bom.toml; include its output in bug reports")
     s = p("update", cmd_update, "upgrade cad-to-bom with uv and refresh the agent skill", config=False)
     s.add_argument("--skill-only", action="store_true", help="only refresh the agent skill")

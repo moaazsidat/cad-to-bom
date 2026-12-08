@@ -176,6 +176,15 @@ Or let the project's `exports.py` write them all. Then list the folders in `[[pr
 
 To print more than one copy of a part, add `_x<n>` to its file name (`clip_x4.stl`) or set a `qty` table.
 
+### Assembly guides
+
+From CAD to BOM to an IKEA-style build guide. text-to-cad's `cad.assembly_guide` draws each step from the
+assembly's own parts (line art, the new parts pulled back along the way they go on, dashed lines to where
+they land, a lettered balloon per kind of part) into a `guide/` folder beside `bom.toml`. cad-to-bom turns it
+into the Assemble tab: the kit to collect first, bought, printed, other parts and `[[tools]]`, each with
+whether it has arrived, then a step at a time, on a phone too. `cad-to-bom guide-pdf` prints the same booklet.
+See [the skill's reference](skills/cad-to-bom/references/assembly.md).
+
 ### Command line
 
 | Command | What it does |
@@ -189,10 +198,14 @@ To print more than one copy of a part, add `_x<n>` to its file name (`clip_x4.st
 | `cad-to-bom verify <id> <listing> approved\|rejected\|unverified [--reason]` | Records whether a listing fits. |
 | `cad-to-bom status todo\|ordered\|have <ids...>` | Sets the status of one or more parts. |
 | `cad-to-bom import-md BOM.md` | Turns markdown BOM tables (with Qty and Part columns) into `[[parts]]`. |
+| `cad-to-bom assemble [--json]` | Shows the kit to collect and the assembly steps, from the guide. |
+| `cad-to-bom collect <letters, ids or tools...> [--undo] [--all]` | Marks kit lines collected. |
+| `cad-to-bom step <n...> [--undo]` | Marks assembly steps done. |
+| `cad-to-bom guide-pdf [-o out.pdf]` | Prints the assembly guide to a PDF booklet (needs Chrome, Chromium or Edge). |
 | `cad-to-bom doctor [-c bom.toml]` | Checks the install, the agent skill and the project. Include its output in bug reports. |
 | `cad-to-bom update [--skill-only]` | Upgrades cad-to-bom with uv and refreshes the agent skill. |
 
-While `serve` is running, the page uses a small JSON API: `GET /api/project?cur=EUR` returns the full report, and `POST /api/item` with `{"id": ..., ...}` updates an item.
+While `serve` is running, the page uses a small JSON API: `GET /api/project?cur=EUR` returns the full report, and `POST /api/item` with `{"id": ..., ...}` updates an item. `GET /api/assembly` and `POST /api/assembly` (`{"collect": key, "value": true}`, `{"done": 3, "value": true}`) do the same for the Assemble tab.
 
 ### Files
 

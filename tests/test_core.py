@@ -177,3 +177,47 @@ def test_builtin_flag_and_new_markets():
         assert m["name"] == name and m["builtin"] and "{q}" in m["search"]
     assert markets.resolve({"id": "mcmaster", "currency": "CAD"})["builtin"]
     assert not markets.resolve({"id": "lcsc", "currency": "USD", "search": "https://x/{q}"})["builtin"]
+
+
+def _guide_project(tmp_path):
+    import json
+    (tmp_path / "bom.toml").write_text('title = "t"\n[[parts]]\nname = "M3 screw"\nqty = 4\n'
+                                       '[[tools]]\nname = "2.5 mm hex key"\n')
+    g = tmp_path / "guide"
+    g.mkdir()
+    (g / "step-01.svg").write_text("<svg/>")
+    (g / "guide.json").write_text(json.dumps({
+        "title": "Guide", "steps": [{"n": 1, "title": "Fit it", "note": "", "image": "step-01.svg",
+                                     "items": [{"id": "A", "qty": 4}, {"id": "B", "qty": 1}]}],
+        "items": [{"id": "A", "name": "screw", "bom": "parts-bought-m3-screw", "qty": 4, "icon": "item-A.svg"},
+                  {"id": "B", "name": "washer", "bom": None, "qty": 1, "icon": "item-B.svg"}]}))
+    from cad_to_bom.project import Project
+    return Project(tmp_path / "bom.toml", offline=True)
+
+
+def test_assembly_kit_and_steps(tmp_path):
+    from cad_to_bom import assembly
+    pr = _guide_project(tmp_path)
+    r = assembly.report(pr)
+    kinds = {k["item"] or k["name"]: k["kind"] for k in r["kit"]}
+    assert kinds == {"A": "bought", "B": "other", "2.5 mm hex key": "tool"}
+    assert r["progress"] == {"collected": 0, "kit": 3, "done": 0, "steps": 1, "missing": 1}
+    keys = assembly.resolve_keys(r, ["A", "B", "2.5 mm hex key"])
+    assembly.update(pr, {"collect": keys, "value": True})
+    assembly.update(pr, {"done": 1, "value": True})
+    r = assembly.report(pr)
+    assert r["progress"]["collected"] == 3 and r["steps"][0]["done"]
+    # collecting is separate from the BOM's ordering status
+    assert pr.report()["items"][0]["status"] == "todo"
+    assert assembly.guide_file(pr, "step-01.svg") and not assembly.guide_file(pr, "../bom.toml")
+
+
+def test_assembly_unknown_bom_id(tmp_path):
+    import json
+    from cad_to_bom import assembly
+    pr = _guide_project(tmp_path)
+    f = tmp_path / "guide" / "guide.json"
+    g = json.loads(f.read_text())
+    g["items"][0]["bom"] = "nope"
+    f.write_text(json.dumps(g))
+    assert "no BOM part 'nope'" in assembly.report(pr)["problems"][0]

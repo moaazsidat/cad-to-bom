@@ -63,7 +63,7 @@ def qty_unit(q):
     return m.group(1).lower().strip(".") if m else ""
 
 
-TOP_KEYS = {"title", "currency", "markets", "sections", "parts", "printed", "printing", "fx"}
+TOP_KEYS = {"title", "currency", "markets", "sections", "parts", "printed", "printing", "fx", "guide", "tools"}
 KEYS = {
     "sections": {"id", "title"},
     "parts": {"section", "name", "qty", "buy", "notes", "search", "id", "specs", "links"},
@@ -72,9 +72,10 @@ KEYS = {
     "printed": {"paths", "qty", "material", "section", "notes"},
     "printing": {"material", "density", "fill", "price_per_kg", "currency"},
     "fx": {"rates"},
+    "tools": {"name", "qty", "notes", "id"},
 }
 TYPOS = {"part": "parts", "section": "sections", "market": "markets", "print": "printed", "prints": "printed",
-         "rates": "fx", "name": "title", "link": "links", "quantity": "qty", "note": "notes", "spec": "specs",
+         "rates": "fx", "name": "title", "tool": "tools", "link": "links", "quantity": "qty", "note": "notes", "spec": "specs",
          "path": "paths", "notes": "note", "cost": "price", "per_kg": "price_per_kg"}
 
 
@@ -104,6 +105,12 @@ def _check_keys(c, where):
                 look(l, KEYS["parts.links"], f"{at} links[{j}]")
     for i, g in enumerate(c.get("printed", [])):
         look(g, KEYS["printed"], f"printed[{i}]")
+    for i, t in enumerate(c.get("tools", [])):
+        look(t, KEYS["tools"], f"tools[{i}]")
+        if isinstance(t, dict) and "name" not in t:
+            bad.append(f"tools[{i}]: needs a name")
+    if "guide" in c and not isinstance(c["guide"], str):
+        bad.append("guide: should be the folder holding guide.json, as a string")
     for k in ("printing", "fx"):
         if k in c:
             look(c[k], KEYS[k], k)

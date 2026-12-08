@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assemble · cad-to-bom</title>
+<style>
+:root{
+  --bg:#f4f4f2;--panel:#fff;--ink:#1b1b1a;--mute:#76756f;--faint:#a3a29c;--line:#e6e5e0;--hover:#f7f7f5;
+  --acc:#2f6f5e;--ord:#b7791f;--warn:#b3541e;
+  --font-sans:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  --text-tiny:.6875rem;--text-xs:.75rem;--text-ui:.8125rem;--text-heading:.9375rem;
+  --leading-ui:1.25rem;
+}
+@media (max-width:640px){:root{--text-tiny:13px;--text-xs:14px;--text-ui:15px;--text-heading:17px;--leading-ui:20px}}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--panel:#1b1b1a;--ink:#ecebe6;--mute:#9b9a94;--faint:#6b6a65;--line:#2c2c2a;--hover:#222220;--acc:#6fbfa6;--ord:#e0a84a}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:var(--text-ui);line-height:var(--leading-ui);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;flex:none}
+.seg a{padding:4px 11px;border-radius:6px;color:var(--mute);text-decoration:none;white-space:nowrap}
+.seg a.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.prog{color:var(--mute);font-size:var(--text-xs);white-space:nowrap;flex:none}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 120px}
+h1{font-size:22px;line-height:28px;margin:4px 0 2px;font-weight:650;letter-spacing:-.01em}
+h2{font-size:var(--text-heading);margin:22px 0 8px;font-weight:600}
+.sub{color:var(--mute)}
+.warn{color:var(--warn)}
+.cards{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
+.card b{display:block;font-size:20px;line-height:26px;font-variant-numeric:tabular-nums}
+.card span{color:var(--mute);font-size:var(--text-xs)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:9px 16px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+/* kit */
+.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.k{display:grid;grid-template-columns:auto 54px 1fr;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;user-select:none}
+.k.got{opacity:.55}
+.k.got .nm{text-decoration:line-through;text-decoration-color:var(--faint)}
+.box{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--faint);display:grid;place-content:center;background:var(--panel)}
+.k.got .box{background:var(--acc);border-color:var(--acc)}
+.k.got .box::after{content:"";width:10px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.ic{width:54px;height:54px;border-radius:8px;background:#fff;display:grid;place-content:center;overflow:hidden;position:relative}
+.ic img{width:48px;height:48px;object-fit:contain}
+.ic .tool{font-size:24px}
+.lt{position:absolute;left:2px;top:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#111;color:#fff;font:700 11px/18px var(--font-sans);text-align:center}
+.nm{font-weight:500}
+.meta{color:var(--mute);font-size:var(--text-xs);line-height:1.35}
+.qty{font-family:var(--font-mono);color:var(--ink)}
+.st{display:inline-block;font-size:var(--text-tiny);padding:0 6px;border-radius:5px;border:1px solid currentColor;margin-left:4px}
+.st.todo{color:var(--warn)}.st.ordered{color:var(--ord)}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sc{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;text-decoration:none;color:inherit;display:block}
+.sc .im{background:#fff;aspect-ratio:4/3;display:grid;place-content:center;overflow:hidden}
+.sc img{width:100%;height:100%;object-fit:contain}
+.sc .t{padding:7px 9px;font-size:var(--text-xs);line-height:1.3}
+.sc .t b{margin-right:4px}
+.sc.done{opacity:.55}
+/* one step */
+.step{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.draw{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+.draw img{display:block;width:100%;max-height:72vh;object-fit:contain}
+.big{position:absolute;left:14px;top:8px;font:800 44px/1 var(--font-sans);color:#111}
+.side h1{margin-top:0}
+.strip{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.p{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.p>span{min-width:0}
+.p .x{font:700 16px/1 var(--font-mono)}
+.oneone{background:#fff;border-radius:8px;padding:6px 8px;margin-top:6px;display:flex;align-items:center;gap:10px;overflow-x:auto}
+.oneone img{display:block;flex:none}
+.oneone span{color:#666;font-size:var(--text-tiny);white-space:nowrap}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;align-items:center;padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.nav .dots{flex:1;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-width:0}
+.nav .dots a{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+.nav .dots a.done{background:var(--acc)}
+.nav .dots a.on{outline:2px solid var(--ink);outline-offset:1px}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:20px}
+code{font-family:var(--font-mono);font-size:.92em}
+@media (max-width:820px){
+  .step{grid-template-columns:1fr}
+  .draw img{max-height:58vh}
+  .big{font-size:34px}
+}
+@media (max-width:640px){
+  main{padding:12px 10px 110px}
+  .kit{grid-template-columns:1fr}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nav .btn{padding:10px 14px}
+  .prog{display:none}
+}
+/* print: a booklet, the kit first, then a step a page */
+.print .top,.print .nav,.print .actions,.print .noprint{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+  body{background:#fff;color:#111}
+  .top,.nav,.actions,.noprint{display:none!important}
+}
+.book{color:#111;background:#fff}
+.book .pg{break-after:page;page-break-after:always;padding:0;min-height:0}
+.book .pg:last-child{break-after:auto}
+.book .cover h1{font-size:30px;line-height:36px;margin:0 0 4px}
+.book .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-top:6mm}
+.book .gi{border:0.3mm solid #ccc;border-radius:2mm;padding:2mm;display:flex;flex-direction:column;align-items:center;gap:1mm;text-align:center;break-inside:avoid}
+.book .gi img{height:18mm;max-width:100%}
+.book .gi .l{font:800 13pt/1 var(--font-sans)}
+.book .gi .n{font-size:8pt;color:#444;line-height:1.2}
+.book .gi .q{font:700 12pt/1 var(--font-mono)}
+.book .sp{display:flex;flex-direction:column;height:268mm}
+.book .sh{display:flex;align-items:baseline;gap:5mm}
+.book .sh .num{font:800 34pt/1 var(--font-sans)}
+.book .sh .tt{font-size:13pt;font-weight:600}
+.book .nt{font-size:9.5pt;color:#333;margin:1mm 0 0 0}
+.book .ps{display:flex;gap:3mm;flex-wrap:wrap;margin-top:3mm;border:0.4mm solid #111;border-radius:2mm;padding:2mm 3mm;align-items:flex-end}
+.book .pi{display:flex;align-items:center;gap:1.5mm}
+.book .pi img.i{height:12mm}
+.book .pi .q{font:700 11pt/1 var(--font-mono)}
+.book .pi .l{font:800 10pt/1 var(--font-sans);border:0.35mm solid #111;border-radius:50%;width:6mm;height:6mm;display:grid;place-content:center}
+.book .pd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin-top:3mm}
+.book .pd img{max-width:100%;max-height:100%;object-fit:contain}
+.book .ones{display:flex;gap:4mm;flex-wrap:wrap;align-items:flex-end;margin-top:2mm}
+.book .ones div{display:flex;flex-direction:column;align-items:center;font-size:7pt;color:#444}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="brand" id="title">Assemble</span>
+  <span class="prog" id="prog"></span>
+  <nav class="seg"><a href="./">Parts</a><a href="assemble" class="on">Assemble</a></nav>
+</div>
+<main id="main"></main>
+<div class="nav" id="nav" hidden></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PRINT=new URLSearchParams(location.search).has("print");
+let A=null;
+const g=f=>"guide/"+encodeURIComponent(f);
+const KIND={bought:"Off the shelf",printed:"3D printed",other:"Other parts",tool:"Tools and supplies"};
+const STL={todo:"not ordered",ordered:"ordered"};
+async function load(){const r=await fetch("api/assembly",{cache:"no-store"});A=await r.json();if(!r.ok)throw new Error(A.error||r.status);}
+async function post(body){const r=await fetch("api/assembly",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json();if(!r.ok){alert(j.error||r.status);return;}await load();render();}
+const itemOf=id=>A.items[id]||{};
+const kitOf=id=>A.kit.find(k=>k.item===id);
+function icon(k){return k.icon?`<img src="${g(k.icon)}" alt="">`:`<span class="tool">${k.kind==="tool"?"🔧":"□"}</span>`;}
+function kitRow(k){
+  const st=k.kind==="bought"&&k.status!=="have"?`<span class="st ${k.status}">${STL[k.status]||k.status}</span>`:"";
+  const steps=k.steps.length?` · step${k.steps.length>1?"s":""} ${k.steps.join(", ")}`:"";
+  return `<div class="k${k.collected?" got":""}" data-key="${esc(k.key)}" role="checkbox" aria-checked="${k.collected}" tabindex="0">
+    <span class="box"></span><span class="ic">${icon(k)}${k.item?`<span class="lt">${esc(k.item)}</span>`:""}</span>
+    <span><div class="nm">${esc(k.name)}</div><div class="meta"><span class="qty">×${esc(k.qty)}</span>${steps}${st}${k.notes?" · "+esc(k.notes):""}</div></span></div>`;}
+function overview(){
+  const p=A.progress,next=A.steps.find(s=>!s.done)||A.steps[0];
+  let h=`<h1>${esc(A.title)}</h1><div class="sub">${A.steps.length} steps · ${A.kit.length} kinds of part${A.title!==A.project?` · ${esc(A.project)}`:""}</div>
+  <div class="cards"><div class="card"><b>${p.collected} / ${p.kit}</b><span>collected</span></div>
+  <div class="card"><b>${p.done} / ${p.steps}</b><span>steps done</span></div>
+  ${p.missing?`<div class="card"><b class="warn">${p.missing}</b><span>bought parts not received</span></div>`:""}</div>
+  <div class="actions">${A.steps.length?`<a class="btn pri" href="#step-${next.n}">${p.done?"Continue":"Start"}: step ${next.n}</a>`:""}
+  <a class="btn" href="assemble?print" target="_blank">Print / PDF</a></div>`;
+  if(A.problems.length)h+=`<div class="empty warn">${A.problems.map(esc).join("<br>")}</div>`;
+  h+=`<h2>Collect these first</h2><div class="sub" style="margin-bottom:8px">Tick each one off as you lay it out.</div>`;
+  for(const kind of ["bought","printed","other","tool"]){const ks=A.kit.filter(k=>k.kind===kind);if(!ks.length)continue;
+    h+=`<h2>${KIND[kind]} <span class="sub">· ${ks.filter(k=>k.collected).length}/${ks.length}</span></h2><div class="kit">${ks.map(kitRow).join("")}</div>`;}
+  if(A.steps.length)h+=`<h2>Steps</h2><div class="steps">${A.steps.map(s=>`<a class="sc${s.done?" done":""}" href="#step-${s.n}"><div class="im"><img loading="lazy" src="${g(s.image)}" alt=""></div><div class="t"><b>${s.n}</b>${esc(s.title)}${s.done?" ✓":""}</div></a>`).join("")}</div>`;
+  $("#main").innerHTML=h;$("#nav").hidden=true;
+  document.querySelectorAll(".k").forEach(el=>{const f=()=>{const k=A.kit.find(x=>x.key===el.dataset.key);post({collect:k.key,value:!k.collected});};
+    el.onclick=f;el.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();f();}};});
+}
+function oneToOne(it){return it.true_size?`<div class="oneone" title="Actual size when the screen is at 100%"><img src="${g(it.true_size)}" alt=""><span>1:1 · ${it.length_mm} mm</span></div>`:"";}
+function stepView(n){
+  const i=A.steps.findIndex(s=>s.n===n);if(i<0)return overview();
+  const s=A.steps[i];
+  const parts=s.items.map(x=>{const it=itemOf(x.id),k=kitOf(x.id)||{};
+    return `<div class="p"><span class="ic">${it.icon?`<img src="${g(it.icon)}" alt="">`:""}<span class="lt">${esc(x.id)}</span></span>
+      <span><div><span class="x">${x.qty}×</span> ${esc(k.name||it.name)}</div>${k.kind==="bought"&&k.status!=="have"?`<div class="meta warn">${STL[k.status]||""}</div>`:""}${oneToOne(it)}</span></div>`;}).join("");
+  $("#main").innerHTML=`<div class="step"><div class="draw"><span class="big">${s.n}</span><img src="${g(s.image)}" alt="Step ${s.n}"></div>
+    <div class="side"><div class="sub">Step ${s.n} of ${A.steps.length}</div><h1>${esc(s.title)}</h1>${s.note?`<div>${esc(s.note)}</div>`:""}
+    <div class="strip">${parts}</div></div></div>`;
+  const prev=A.steps[i-1],next=A.steps[i+1];
+  $("#nav").hidden=false;
+  $("#nav").innerHTML=`<a class="btn" href="${prev?"#step-"+prev.n:"#"}">${prev?"‹ Back":"‹ Kit"}</a>
+    <div class="dots">${A.steps.map(x=>`<a href="#step-${x.n}" class="${x.done?"done":""}${x.n===n?" on":""}" title="Step ${x.n}"></a>`).join("")}</div>
+    <button class="btn pri" id="doneBtn">${s.done?(next?"Next ›":"Finished ✓"):(next?"Done, next ›":"Done ✓")}</button>`;
+  $("#doneBtn").onclick=async()=>{if(!s.done)await post({done:s.n,value:true});location.hash=next?"#step-"+next.n:"#";};
+  scrollTo(0,0);
+}
+function book(){
+  document.body.classList.add("print");
+  const kit=A.kit;
+  let h=`<div class="book"><section class="pg cover"><h1>${esc(A.title)}</h1><div style="color:#555">${A.steps.length} steps · check you have everything before you start</div>
+    <div class="grid">${kit.map(k=>`<div class="gi">${k.icon?`<img src="${g(k.icon)}" alt="">`:`<div style="height:18mm;display:grid;place-content:center;font-size:20pt">🔧</div>`}
+    <div class="l">${esc(k.item||"")}</div><div class="q">${esc(k.qty)}×</div><div class="n">${esc(k.name)}</div></div>`).join("")}</div>
+    ${kit.some(k=>k.true_size)?`<h2 style="margin-top:8mm">Fasteners, actual size</h2><div class="ones">${kit.filter(k=>k.true_size).map(k=>`<div><img src="${g(k.true_size)}" alt=""><span>${esc(k.item)} · ${k.length_mm} mm</span></div>`).join("")}</div>`:""}
+    </section>`;
+  for(const s of A.steps){
+    h+=`<section class="pg"><div class="sp"><div class="sh"><span class="num">${s.n}</span><span class="tt">${esc(s.title)}</span></div>${s.note?`<p class="nt">${esc(s.note)}</p>`:""}
+      <div class="ps">${s.items.map(x=>{const it=itemOf(x.id);return `<span class="pi">${it.icon?`<img class="i" src="${g(it.icon)}" alt="">`:""}<span class="l">${esc(x.id)}</span><span class="q">${x.qty}×</span></span>`;}).join("")}
+      ${s.items.map(x=>itemOf(x.id)).filter(it=>it.true_size).map(it=>`<span class="pi"><img src="${g(it.true_size)}" alt=""></span>`).join("")}</div>
+      <div class="pd"><img src="${g(s.image)}" alt=""></div></div></section>`;}
+  $("#main").outerHTML=`<main style="max-width:none;padding:0">${h}</div></main>`;
+}
+function render(){
+  $("#title").textContent=A.project||"Assemble";document.title=`Assemble · ${A.title}`;
+  $("#prog").textContent=`${A.progress.collected}/${A.progress.kit} collected · ${A.progress.done}/${A.progress.steps} steps`;
+  if(PRINT)return book();
+  const m=location.hash.match(/^#step-(\d+)$/);m?stepView(+m[1]):overview();
+}
+addEventListener("hashchange",()=>A&&render());
+addEventListener("keydown",e=>{if(PRINT||!A)return;const m=location.hash.match(/^#step-(\d+)$/);if(!m)return;const i=A.steps.findIndex(s=>s.n===+m[1]);
+  if(e.key==="ArrowRight"&&A.steps[i+1])location.hash="#step-"+A.steps[i+1].n;if(e.key==="ArrowLeft")location.hash=A.steps[i-1]?"#step-"+A.steps[i-1].n:"#";});
+load().then(render).catch(e=>{$("#main").innerHTML=`<div class="empty"><h1>No assembly guide yet</h1><p>${esc(e.message)}</p>
+<p>Write one from the CAD with text-to-cad's <code>cad.assembly_guide</code> into a <code>guide/</code> folder beside <code>bom.toml</code>, or point <code>guide = "…"</code> at it.</p></div>`;});
+</script>
+</body>
+</html>

@@ -29,6 +29,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;flex-wrap:nowrap}
 .seg button{border:0;background:none;padding:4px 9px;border-radius:6px;cursor:pointer;color:var(--mute);white-space:nowrap}
 .seg button:hover{color:var(--ink)}
+.tabs a{padding:4px 10px;border-radius:6px;color:var(--mute);text-decoration:none;white-space:nowrap}.tabs a.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .ctl{display:contents}
 .top .search{flex:1 1 160px;min-width:120px;max-width:300px;position:relative}
@@ -142,7 +143,7 @@ code{font-family:var(--mono);font-size:var(--text-tiny)}
 /* phones: the bar scrolls sideways, each part is a card, the side panel is a bottom sheet */
 @media (max-width:640px){
   .top{flex-wrap:wrap;overflow:visible;padding:8px 10px;gap:8px 6px}
-  .top>.brand{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top>.brand{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ctl{display:flex;order:2;flex:1 0 100%;gap:6px;overflow-x:auto;margin:0 -10px;padding:0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .ctl::-webkit-scrollbar{display:none}
   .seg{flex-wrap:nowrap;flex:none}.seg button{padding:6px 11px}
@@ -190,7 +191,7 @@ code{font-family:var(--mono);font-size:var(--text-tiny)}
 <body>
 <div class="top">
   <span class="brand" id="title">cad-to-bom</span>
-  <div class="ctl"><select class="sel" id="segSec" title="Section"></select>
+  <div class="ctl"><nav class="seg tabs" id="tabs" hidden><a class="on" href="./">Parts</a><a href="assemble">Assemble</a></nav><select class="sel" id="segSec" title="Section"></select>
   <div class="seg" id="segKind"><button data-v="all" class="on">All</button><button data-v="bought" title="Off-the-shelf parts">Bought</button><button data-v="printed" title="3D printed parts">Printed</button></div>
   <div class="seg" id="segShow"><button data-v="all" class="on">Any</button><button data-v="todo">To buy</button><button data-v="ordered">Ordered</button><button data-v="have">Have</button><button data-v="noted">Notes</button><button data-v="unpriced">No price</button><button data-v="review">Review</button></div>
   <label class="search"><svg width="13" height="13" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="q" placeholder="Search parts, notes…  ( / )"></label>
@@ -367,6 +368,7 @@ function setSeg(el,v){const b=el.querySelector(`[data-v="${CSS.escape(v)}"]`);if
   $("#segSec").onchange=e=>{F.sec=e.target.value;hash();render();};seg($("#segKind"),"kind");seg($("#segShow"),"show");
   $("#sort").onchange=e=>{F.sort=e.target.value;hash();render();};
   $("#cur").onchange=async e=>{F.cur=e.target.value;await load();hash();render();side();};
+  fetch("api/assembly",{cache:"no-store"}).then(r=>{if(r.ok)$("#tabs").hidden=false;}).catch(()=>{});
   $("#q").oninput=e=>{F.q=e.target.value.trim().toLowerCase();render();};
   addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus();}
     if(e.key==="Escape"&&SEL&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))$("#sclose").click();});

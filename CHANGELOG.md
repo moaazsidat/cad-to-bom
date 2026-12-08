@@ -5,6 +5,14 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ## Unreleased
 
+### Added
+- Assembly guides: an Assemble tab (`/assemble`) built from a `guide/` folder that text-to-cad's
+  `cad.assembly_guide` draws from the CAD. The kit to collect comes first (bought, printed, other parts and
+  `[[tools]]`, each showing whether it has arrived), then one step at a time, with each step's parts, letters
+  and 1:1 fasteners. It works on phones.
+- `cad-to-bom assemble`, `collect`, `step` and `guide-pdf` (the booklet printed to PDF with Chrome, Chromium
+  or Edge). `bom.toml` takes `guide = "<folder>"` and `[[tools]]`.
+
 ### Fixed
 - Phones: no sideways scrolling when a listing, a long part name or a URL in its notes is wider than the screen;
   listing chips wrap instead.
