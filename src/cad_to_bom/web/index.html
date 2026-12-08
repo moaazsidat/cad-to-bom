@@ -48,7 +48,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
 .list{overflow:auto;min-height:0}
 .side{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0;overflow:auto}
-@media (max-width:1000px){.main{grid-template-columns:1fr}.side{display:none}.side.open{display:flex;position:fixed;inset:auto 0 0 0;height:60vh;z-index:20;border-top:1px solid var(--line)}}
+@media (max-width:1399px){.main{grid-template-columns:1fr}.side{display:none}.side.open{display:flex;position:fixed;inset:auto 0 0 0;height:60vh;z-index:20;border-top:1px solid var(--line)}}
 table{width:100%;border-collapse:collapse}
 thead th{position:sticky;top:0;z-index:2;background:var(--bg);text-align:left;font-weight:500;color:var(--faint);font-size:var(--text-tiny);text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 th.r,td.r{text-align:right}
@@ -80,6 +80,11 @@ td.brk{display:none}
 .chip.pick{border-color:var(--acc)}
 .mc+.mc{margin-top:4px}
 .mn,.find .bd{display:none}.oth .mn{display:inline}.oth .find .bd{display:grid}
+.oth .mc{display:inline-block;margin:0 4px 4px 0;vertical-align:top}.mc+.mc{margin-top:0}
+td.oth{min-width:150px;max-width:240px}
+.note{min-width:120px!important}
+.oth .find{padding:3px 5px}.oth .find>span:not(.bd){display:none}
+.sel{max-width:220px;text-overflow:ellipsis}
 .find .bd{width:auto;min-width:16px;height:16px;font-size:10px;opacity:.75}.find{gap:5px}
 .bd{min-width:18px;padding:0 3px;box-sizing:border-box;width:auto;height:18px;border-radius:4px;display:grid;place-content:center;flex:none;color:#fff;font:700 11px/1 Arial,sans-serif}
 .pr{font-family:var(--mono);font-size:var(--text-xs)}
@@ -173,7 +178,8 @@ code{font-family:var(--mono);font-size:var(--text-tiny)}
   .pn .nm,.pn .ds{overflow-wrap:anywhere}
   .list{overflow-x:hidden}
   .mn{display:inline}.find .bd{display:grid}.mc+.mc{margin-top:0}
-  .find>span:not(.mn):not(.bd){display:none}.find .mn{font-size:0}.find .mn b{font-size:var(--text-xs);font-weight:inherit}
+  .find>span:not(.mn):not(.bd){display:none}
+  .oth .find>.mn{display:inline}.oth .find{padding:5px 10px}.oth .mc{margin:0}.find .mn{font-size:0}.find .mn b{font-size:var(--text-xs);font-weight:inherit}
   tr.it td[colspan]{order:6;flex:1 1 100%}
   tr.it td.note{order:7;flex:1 1 100%;margin-top:6px}
   .note textarea{height:34px;min-height:34px;padding:6px 8px;border-color:var(--line)}

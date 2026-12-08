@@ -5,6 +5,10 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ## Unreleased
 
+### Fixed
+- Parts page: no sideways scroll with many shops. Find buttons in the Other column are badges (the shop's name
+  on hover), the section menu is capped in width, and below 1400 px the part panel opens as a sheet.
+
 ### Added
 - Assembly guides: an Assemble tab (`/assemble`) built from a `guide/` folder that text-to-cad's
   `cad.assembly_guide` draws from the CAD. The kit to collect comes first (bought, printed, other parts and
