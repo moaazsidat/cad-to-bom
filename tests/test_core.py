@@ -210,6 +210,9 @@ def test_assembly_kit_and_steps(tmp_path):
     # collecting is separate from the BOM's ordering status
     assert pr.report()["items"][0]["status"] == "todo"
     assert assembly.guide_file(pr, "step-01.svg") and not assembly.guide_file(pr, "../bom.toml")
+    assembly.update(pr, {"reset": True})
+    p = assembly.report(pr)["progress"]
+    assert p["collected"] == 0 and p["done"] == 0
 
 
 def test_assembly_unknown_bom_id(tmp_path):

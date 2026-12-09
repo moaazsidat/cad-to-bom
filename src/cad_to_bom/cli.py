@@ -190,6 +190,9 @@ def _assembly(a):
 
 def cmd_assemble(a):
     pr, rep = _assembly(a)
+    if a.reset:
+        assembly.update(pr, {"reset": True})
+        rep = assembly.report(pr)
     if a.json:
         return print(json.dumps(rep, indent=1, ensure_ascii=False))
     p = rep["progress"]
@@ -302,6 +305,7 @@ def main(argv=None):
     s.add_argument("file")
     s = p("assemble", cmd_assemble, "the kit to collect and the assembly steps, from the guide the CAD wrote")
     s.add_argument("--json", action="store_true")
+    s.add_argument("--reset", action="store_true", help="untick every collected line and done step first")
     s = p("collect", cmd_collect, "mark kit lines collected: item letters, BOM ids or tool names")
     s.add_argument("items", nargs="*")
     s.add_argument("--all", action="store_true", help="every line in the kit")

@@ -198,14 +198,14 @@ See [the skill's reference](skills/cad-to-bom/references/assembly.md).
 | `cad-to-bom verify <id> <listing> approved\|rejected\|unverified [--reason]` | Records whether a listing fits. |
 | `cad-to-bom status todo\|ordered\|have <ids...>` | Sets the status of one or more parts. |
 | `cad-to-bom import-md BOM.md` | Turns markdown BOM tables (with Qty and Part columns) into `[[parts]]`. |
-| `cad-to-bom assemble [--json]` | Shows the kit to collect and the assembly steps, from the guide. |
+| `cad-to-bom assemble [--json] [--reset]` | Shows the kit to collect and the assembly steps, from the guide. `--reset` unticks every collected line and done step. |
 | `cad-to-bom collect <letters, ids or tools...> [--undo] [--all]` | Marks kit lines collected. |
 | `cad-to-bom step <n...> [--undo]` | Marks assembly steps done. |
 | `cad-to-bom guide-pdf [-o out.pdf]` | Prints the assembly guide to a PDF booklet (needs Chrome, Chromium or Edge). |
 | `cad-to-bom doctor [-c bom.toml]` | Checks the install, the agent skill and the project. Include its output in bug reports. |
 | `cad-to-bom update [--skill-only]` | Upgrades cad-to-bom with uv and refreshes the agent skill. |
 
-While `serve` is running, the page uses a small JSON API: `GET /api/project?cur=EUR` returns the full report, and `POST /api/item` with `{"id": ..., ...}` updates an item. `GET /api/assembly` and `POST /api/assembly` (`{"collect": key, "value": true}`, `{"done": 3, "value": true}`) do the same for the Assemble tab.
+While `serve` is running, the page uses a small JSON API: `GET /api/project?cur=EUR` returns the full report, and `POST /api/item` with `{"id": ..., ...}` updates an item. `GET /api/assembly` and `POST /api/assembly` (`{"collect": key, "value": true}`, `{"done": 3, "value": true}`, `{"reset": true}`) do the same for the Assemble tab.
 
 ### Files
 

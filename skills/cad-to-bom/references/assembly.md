@@ -58,7 +58,7 @@ if __name__ == "__main__":
 
 | Command | Does |
 | --- | --- |
-| `cad-to-bom assemble` | The kit with what is collected and each bought part's status, the steps, and problems (a BOM id that matches no part). `--json` for the page's data. |
+| `cad-to-bom assemble` | The kit with what is collected and each bought part's status, the steps, and problems (a BOM id that matches no part). `--json` for the page's data. `--reset` unticks everything (only when the person asks). |
 | `cad-to-bom collect A B "2.5 mm hex key"` | Marks kit lines collected, by letter, BOM id or tool name. `--undo`, `--all`. |
 | `cad-to-bom step 3` | Marks a step done. `--undo`. |
 | `cad-to-bom guide-pdf [-o out.pdf]` | The booklet as a PDF (prints with Chrome, Chromium or Edge). |

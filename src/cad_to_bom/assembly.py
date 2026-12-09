@@ -103,13 +103,15 @@ def report(project, report=None):
 
 
 def update(project, patch):
-    """{"collect": key or [keys], "value": bool} or {"done": step n or [n], "value": bool}."""
+    """{"collect": key or [keys], "value": bool}, {"done": step n or [n], "value": bool} or {"reset": true}."""
     value = bool(patch.get("value", True))
     with project.lock:
         st = project.state()
         a = st.get(KEY) or {}
         col, done = dict(a.get("collected") or {}), set(a.get("done") or [])
-        if "collect" in patch:
+        if patch.get("reset"):
+            col, done = {}, set()
+        elif "collect" in patch:
             keys = patch["collect"] if isinstance(patch["collect"], list) else [patch["collect"]]
             for k in keys:
                 if value:
@@ -121,7 +123,7 @@ def update(project, patch):
             for n in ns:
                 (done.add if value else done.discard)(int(n))
         else:
-            raise ValueError("give collect or done")
+            raise ValueError("give collect, done or reset")
         st[KEY] = {"collected": col, "done": sorted(done)}
         tmp = project.state_file.with_suffix(".tmp")
         tmp.write_text(json.dumps(st, indent=1, sort_keys=True, ensure_ascii=False))

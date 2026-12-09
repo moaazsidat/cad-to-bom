@@ -78,6 +78,7 @@ h2{font-size:var(--text-heading);margin:22px 0 8px;font-weight:600}
 .oneone img{display:block;flex:none}
 .oneone span{color:#666;font-size:var(--text-tiny);white-space:nowrap}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;align-items:center;padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.warnb{border-color:#c0392b;color:#c0392b}
 .mark{margin:10px 0 4px}.mark.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .nav .dots{flex:1;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-width:0}
 .nav .dots a{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
@@ -165,13 +166,17 @@ function overview(){
   <div class="card"><b>${p.done} / ${p.steps}</b><span>steps done</span></div>
   ${p.missing?`<div class="card"><b class="warn">${p.missing}</b><span>bought parts not received</span></div>`:""}</div>
   <div class="actions">${A.steps.length?`<a class="btn pri" href="#step-${next.n}">${p.done?"Continue":"Start"}: step ${next.n}</a>`:""}
-  <a class="btn" href="assemble?print" target="_blank">Print / PDF</a></div>`;
+  <a class="btn" href="assemble?print" target="_blank">Print / PDF</a>
+  ${p.collected||p.done?`<button class="btn" id="reset">Reset progress</button>`:""}</div>`;
   if(A.problems.length)h+=`<div class="empty warn">${A.problems.map(esc).join("<br>")}</div>`;
   h+=`<h2>Collect these first</h2><div class="sub" style="margin-bottom:8px">Tick each one off as you lay it out.</div>`;
   for(const kind of ["bought","printed","other","tool"]){const ks=A.kit.filter(k=>k.kind===kind);if(!ks.length)continue;
     h+=`<h2>${KIND[kind]} <span class="sub">· ${ks.filter(k=>k.collected).length}/${ks.length}</span></h2><div class="kit">${ks.map(kitRow).join("")}</div>`;}
   if(A.steps.length)h+=`<h2>Steps</h2><div class="steps">${A.steps.map(s=>`<a class="sc${s.done?" done":""}" href="#step-${s.n}"><div class="im"><img loading="lazy" src="${g(s.image)}" alt=""></div><div class="t"><b>${s.n}</b>${esc(s.title)}${s.done?" ✓":""}</div></a>`).join("")}</div>`;
   $("#main").innerHTML=h;$("#nav").hidden=true;
+  const rb=$("#reset");if(rb)rb.onclick=()=>{if(rb.dataset.arm){post({reset:true});return;}
+    rb.dataset.arm=1;rb.textContent="Tap again: untick all";rb.classList.add("warnb");
+    setTimeout(()=>{if(rb.isConnected){delete rb.dataset.arm;rb.textContent="Reset progress";rb.classList.remove("warnb");}},4000);};
   document.querySelectorAll(".k").forEach(el=>{const f=()=>{const k=A.kit.find(x=>x.key===el.dataset.key);post({collect:k.key,value:!k.collected});};
     el.onclick=f;el.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();f();}};});
 }
