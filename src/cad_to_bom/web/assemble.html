@@ -79,7 +79,11 @@ h2{font-size:var(--text-heading);margin:22px 0 8px;font-weight:600}
 .oneone span{color:#666;font-size:var(--text-tiny);white-space:nowrap}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;align-items:center;padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
 .warnb{border-color:#c0392b;color:#c0392b}
-.mark{margin:10px 0 4px}.mark.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.mark{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border:1px dashed var(--faint);border-radius:10px;color:var(--mute);cursor:pointer;user-select:none}
+.mark:hover{background:var(--hover)}
+.mark.got{border:1px solid var(--acc);color:var(--acc);font-weight:600}
+.mark.got .box{background:var(--acc);border-color:var(--acc)}
+.mark.got .box::after{content:"";width:10px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 .nav .dots{flex:1;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-width:0}
 .nav .dots a{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
 .nav .dots a.done{background:var(--acc)}
@@ -189,14 +193,14 @@ function stepView(n){
       <span><div><span class="x">${x.qty}×</span> ${esc(k.name||it.name)}</div>${k.kind==="bought"&&k.status!=="have"?`<div class="meta warn">${STL[k.status]||""}</div>`:""}${oneToOne(it)}</span></div>`;}).join("");
   $("#main").innerHTML=`<div class="step"><div class="draw"><span class="big">${s.n}</span><img src="${g(s.image)}" alt="Step ${s.n}"></div>
     <div class="side"><div class="sub">Step ${s.n} of ${A.steps.length}</div><h1>${esc(s.title)}</h1>${s.note?`<div>${esc(s.note)}</div>`:""}
-    <button class="btn mark${s.done?" on":""}" id="doneBtn">${s.done?"✓ Done":"Mark step done"}</button>
-    <div class="strip">${parts}</div></div></div>`;
+    <div class="strip">${parts}</div>
+    <div class="mark${s.done?" got":""}" id="doneBtn" role="checkbox" aria-checked="${!!s.done}" tabindex="0"><span class="box"></span><span>${s.done?"Step done":"Mark this step done"}</span></div></div></div>`;
   const prev=A.steps[i-1],next=A.steps[i+1];
   $("#nav").hidden=false;
   $("#nav").innerHTML=`<a class="btn" href="${prev?"#step-"+prev.n:"#"}">${prev?"‹ Back":"‹ Kit"}</a>
     <div class="dots">${A.steps.map(x=>`<a href="#step-${x.n}" class="${x.done?"done":""}${x.n===n?" on":""}" title="Step ${x.n}"></a>`).join("")}</div>
     <a class="btn pri" href="${next?"#step-"+next.n:"#"}">${next?"Next ›":"Finish ›"}</a>`;
-  $("#doneBtn").onclick=async()=>{await post({done:s.n,value:!s.done});};
+  const db=$("#doneBtn"),tog=()=>post({done:s.n,value:!s.done});db.onclick=tog;db.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();tog();}};
   scrollTo(0,0);
 }
 function book(){
