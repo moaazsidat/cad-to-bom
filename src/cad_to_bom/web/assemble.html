@@ -78,6 +78,7 @@ h2{font-size:var(--text-heading);margin:22px 0 8px;font-weight:600}
 .oneone img{display:block;flex:none}
 .oneone span{color:#666;font-size:var(--text-tiny);white-space:nowrap}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;align-items:center;padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.mark{margin:10px 0 4px}.mark.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .nav .dots{flex:1;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-width:0}
 .nav .dots a{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
 .nav .dots a.done{background:var(--acc)}
@@ -183,13 +184,14 @@ function stepView(n){
       <span><div><span class="x">${x.qty}×</span> ${esc(k.name||it.name)}</div>${k.kind==="bought"&&k.status!=="have"?`<div class="meta warn">${STL[k.status]||""}</div>`:""}${oneToOne(it)}</span></div>`;}).join("");
   $("#main").innerHTML=`<div class="step"><div class="draw"><span class="big">${s.n}</span><img src="${g(s.image)}" alt="Step ${s.n}"></div>
     <div class="side"><div class="sub">Step ${s.n} of ${A.steps.length}</div><h1>${esc(s.title)}</h1>${s.note?`<div>${esc(s.note)}</div>`:""}
+    <button class="btn mark${s.done?" on":""}" id="doneBtn">${s.done?"✓ Done":"Mark step done"}</button>
     <div class="strip">${parts}</div></div></div>`;
   const prev=A.steps[i-1],next=A.steps[i+1];
   $("#nav").hidden=false;
   $("#nav").innerHTML=`<a class="btn" href="${prev?"#step-"+prev.n:"#"}">${prev?"‹ Back":"‹ Kit"}</a>
     <div class="dots">${A.steps.map(x=>`<a href="#step-${x.n}" class="${x.done?"done":""}${x.n===n?" on":""}" title="Step ${x.n}"></a>`).join("")}</div>
-    <button class="btn pri" id="doneBtn">${s.done?(next?"Next ›":"Finished ✓"):(next?"Done, next ›":"Done ✓")}</button>`;
-  $("#doneBtn").onclick=async()=>{if(!s.done)await post({done:s.n,value:true});location.hash=next?"#step-"+next.n:"#";};
+    <a class="btn pri" href="${next?"#step-"+next.n:"#"}">${next?"Next ›":"Finish ›"}</a>`;
+  $("#doneBtn").onclick=async()=>{await post({done:s.n,value:!s.done});};
   scrollTo(0,0);
 }
 function book(){
