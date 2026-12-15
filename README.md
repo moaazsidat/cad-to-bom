@@ -178,11 +178,13 @@ To print more than one copy of a part, add `_x<n>` to its file name (`clip_x4.st
 
 ### Assembly guides
 
-From CAD to BOM to an IKEA-style build guide. text-to-cad's `cad.assembly_guide` draws each step from the
+From CAD to BOM to an IKEA-style build guide. `cad_to_bom.assembly_guide` (proposed to text-to-cad as
+`cad.assembly_guide`) draws each step from the
 assembly's own parts (line art, the new parts pulled back along the way they go on, dashed lines to where
 they land, a lettered balloon per kind of part) into a `guide/` folder beside `bom.toml`. cad-to-bom turns it
 into the Assemble tab: the kit to collect first, bought, printed, other parts and `[[tools]]`, each with
 whether it has arrived, then a step at a time, on a phone too. `cad-to-bom guide-pdf` prints the same booklet.
+Drawing needs build123d where the model runs; cad-to-bom itself still installs nothing.
 See [the skill's reference](skills/cad-to-bom/references/assembly.md).
 
 ### Command line

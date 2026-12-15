@@ -5,7 +5,8 @@ kit of parts to steps.
 
 ## How it fits together
 
-1. **The drawings come from the CAD.** text-to-cad's `cad.assembly_guide` projects each step from the
+1. **The drawings come from the CAD.** `assembly_guide` (in cad-to-bom, and proposed to text-to-cad as
+   `cad.assembly_guide`) projects each step from the
    assembly's own parts: the parts fitted so far in grey, the parts the step adds in black and pulled back
    along the way they go on, a dashed line to where each lands, and a lettered balloon per kind of part. It
    writes a `guide/` folder: `step-NN.svg`, `item-*.svg` (and a 1:1 side view of each part marked
@@ -29,7 +30,10 @@ kit of parts to steps.
 Beside the assembly, `<name>_guide.py`:
 
 ```python
-from cad.assembly_guide import Guide, assembly_guide
+try:  # text-to-cad's, where it has it; cad-to-bom carries the same module
+    from cad.assembly_guide import Guide, assembly_guide
+except ImportError:
+    from cad_to_bom.assembly_guide import Guide, assembly_guide
 from bracket import base_plate, bracket, screws
 
 @assembly_guide(out="../guide")
@@ -44,6 +48,9 @@ def bracket_guide():
 if __name__ == "__main__":
     bracket_guide()
 ```
+
+Run it where the model runs (it needs build123d). cad-to-bom must be importable there for the fallback:
+`uv run --with cad-to-bom python <name>_guide.py`, or `pip install cad-to-bom` in that environment.
 
 - Take the parts from the model, placed where they end up; `move` is where the step draws them, so it is the
   way the part goes on, reversed. Screws move along their own axis.

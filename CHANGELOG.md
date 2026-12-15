@@ -17,6 +17,8 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
   progress (on the kit page, or `assemble --reset`) unticks everything. It works on phones.
 - `cad-to-bom assemble`, `collect`, `step` and `guide-pdf` (the booklet printed to PDF with Chrome, Chromium
   or Edge). `bom.toml` takes `guide = "<folder>"` and `[[tools]]`.
+- `cad_to_bom.assembly_guide`: draws the guide's steps from build123d parts, the same module proposed to
+  text-to-cad as `cad.assembly_guide`, so a guide doesn't wait on it. Needs build123d where the model runs.
 
 ### Fixed
 - Phones: no sideways scrolling when a listing, a long part name or a URL in its notes is wider than the screen;
