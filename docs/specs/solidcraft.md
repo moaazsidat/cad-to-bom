@@ -63,22 +63,110 @@ existing mesh measurement takes over (volume, grams, cost). One CLI run exports 
 
 ### 3. Assembly guides from exploded views
 
-The person (or an agent over SolidCraft's MCP) authors the steps in SolidCraft itself: one exploded view per step,
-named `Step N: <title>`, moving only the parts that step adds, along the way they go on. `explode.list` gives us
-exactly what `cad_to_bom.assembly_guide` needs: each step's parts and their `move` vectors. Item letters come from
-BOM order; `bom` ids come from step 1.
+The output is the same `guide/` folder `cad_to_bom.assembly_guide` writes (`step-NN.svg`, `item-*.svg`,
+`item-*-1to1.svg`, `guide.json`), so the Assemble tab, `collect`, `step` and `guide-pdf` don't change. Only how
+the folder gets written is new: `cad-to-bom guide solidcraft design.sc`.
 
-Two ways to draw them, to decide with a spike:
+Tried on a three-part fixture with `solidcraft-cli` 0.66.0; what is marked *tried* below ran.
 
-- **A. SolidCraft draws.** One sheet per step: `drawing.view.base {exploded: "Step N…", source: {occurrences:
-  [everything up to step N]}}`, then `drawing.export` to SVG. Native, matches what the person sees in SolidCraft.
-  Missing: our dashed insertion lines, grey for parts already fitted (maybe `reference_style`), our balloons.
-- **B. We draw.** Export a STEP assembly (`file.export_step {structure: "products"}`), load it with build123d,
-  and run `cad_to_bom.assembly_guide` with the moves from `explode.list`. Identical look to today's guides, but it
-  needs build123d where it runs, and STEP product names must map back to occurrences.
+![A step drawn by SolidCraft and finished by cad-to-bom](solidcraft-step-mock.png)
 
-Either way the output is the same `guide/` folder, so the Assemble tab, `collect`, `step` and `guide-pdf` work
-unchanged.
+*The mock: SolidCraft drew the exploded view with hidden lines removed; cad-to-bom cropped it, greyed the screw
+fitted in step 1, and added the dashed line and the letter from SolidCraft's own projection.*
+
+#### Authoring: one exploded view per step
+
+The person (or an agent over SolidCraft's MCP) builds the assembly as usual, then adds one exploded view per
+step in SolidCraft (Solid › Assemble › Exploded View, or `explode.create`):
+
+- **Name** `Step N: <title>`, optionally `Step N: <title> | <note>`. Views not named `Step …` are ignored, so
+  the person's other exploded views stay theirs.
+- **Moves** are the parts this step adds, each moved back along the way it goes on: `translate` is from where
+  it ends up to where the drawing shows it, the same as `move` in `cad_to_bom.assembly_guide`. A part added in
+  place gets a zero move.
+- **Context** is implied. Step N shows every part added in steps 1 to N, plus the **base**: the parts no step
+  adds (the frame the build starts from). Parts added after step N are hidden.
+- **View direction** defaults to isometric. `Step 3: Fit the motor [iso_back_left]` picks another, from
+  SolidCraft's named directions.
+
+`explode.list` (*tried*) returns each view's name and `[[occurrence, [x, y, z]]]` moves, and the views save
+with the `.sc` file. That gives each step's parts and moves. `component.list` (*tried*) gives the tree, so we
+can work out the base.
+
+#### Items, letters and the kit
+
+- Parts are grouped into items by `part_number`, as `assembly.bom` groups them. So the four `ISO 4762 M3x8`
+  screws in a step are one item, "4×".
+- Letters are given in order of first appearance: A, B, …, Z, AA. They are ours, not SolidCraft's balloon
+  numbers (see below).
+- Each item's `bom` id is the part id `import solidcraft` gave it, so the kit shows what has been ordered and
+  received, exactly as now.
+
+#### Drawing a step
+
+One headless run per guide builds a throwaway drawing; nothing is saved to the person's file. For each step:
+
+1. **Grey context** (*tried*): `occurrence.bom_type {occurrence, bom_type: "reference"}` on every part fitted in
+   an earlier step. SolidCraft draws reference parts in 0.25 mm lines and everything else at 0.35 mm or more,
+   so the earlier parts are the 0.25 mm paths. Because the run never saves, the design's real BOM types are
+   untouched.
+2. **The view** (*tried*): a sheet with `drawing.view.base {view, exploded: "Step N: …", source: {occurrences:
+   [base + steps 1..N]}, reference_style: "visible", reference_shown_percent: 100}`. SolidCraft does the
+   hidden-line removal through the exploded positions: new parts hide what's behind them, as in the mock.
+3. **Export** (*tried*): `drawing.export {sheet, format: "svg"}`, one SVG per step.
+4. **Projection** (*tried*): `drawing.view.inspect` gives the view's axes (`direction.x`, `direction.y`,
+   `origin`), scale, centre on the sheet (`place.at`) and model extents. A model point `p` lands on the sheet
+   at `at + scale × (p·x − u₀, −(p·y − v₀))`, where `(u₀, v₀)` is the middle of the extents. This was checked
+   against a balloon SolidCraft placed itself. It needs the view's id, and a run can't pass one step's reply
+   to the next. So a first run builds and saves a scratch copy, and a second run inspects it and exports.
+5. **Finishing, in cad-to-bom, standard library only:**
+   - Crop to the view's `boundary_mm` plus a margin, dropping the sheet frame.
+   - Recolour the 0.25 mm paths grey.
+   - For each moved part, draw a dashed line from its drawn position to where it lands. Both points come from
+     the projection: the part's centre (`occurrence.properties`' centre of mass) with and without its move.
+   - Add one lettered balloon per item, placed by the same free-spot search `cad_to_bom.assembly_guide` uses.
+
+This route needs no build123d, so guides from SolidCraft work wherever its CLI does.
+
+#### Item icons and 1:1 fasteners
+
+- **Icon:** one more sheet per item, `drawing.view.base {view: "iso", source: {occurrences: [[one of them]]}}`,
+  cropped.
+- **1:1 side view:** for items marked true size, a `front` view at `scale: "1:1"`. The SVG is in sheet
+  millimetres, so cropping it keeps it at true size. Screws, bolts and pins from SolidCraft's catalogue are
+  marked true size automatically: their part number carries the length (`ISO 4762 M3x8`), and `length_mm`
+  comes from that.
+
+#### Why not SolidCraft's own balloons
+
+`drawing.balloon.add` works on exploded views (*tried*), but its numbers come from the sheet's parts list. A
+part marked reference for the grey drops out of that list, so its numbers change from step to step, and a
+balloon on it goes blank. Our letters stay the same across the whole guide and match the kit. SolidCraft's
+balloons are the better choice for a parts-list drawing, not for a build guide.
+
+#### Fallback: we draw
+
+`file.export_step {structure: "products"}`, then build123d and `cad_to_bom.assembly_guide` with the same
+steps, letters and moves. That's the same look as build123d guides, but it needs build123d and a mapping from
+STEP products back to occurrences. Keep it for when SolidCraft's drawing falls short (very large assemblies,
+or a view it can't draw).
+
+#### Cost
+
+A drawing run evaluates the design once and draws each sheet. On the fixture, two runs took a few seconds.
+For the winder tensioner, about 40 parts and 11 steps, expect well under a minute. The output only changes
+when the design does, so `guide solidcraft` can skip a run when the `.sc` file's hash matches the one stored
+in `guide.json`.
+
+#### What can go wrong
+
+- **Reference-line width:** it's SolidCraft's choice, not a promise. If a version changes it, the grey breaks
+  but the drawing is still right. Pin a tested version range, and check the width on a fixture in the tests.
+- **Parts that never move,** such as a part added in place under another one, are only told apart by being
+  black. A zero move gets no dashed line, the same as now.
+- **Subassemblies built on their own** (`base=` in `cad_to_bom.assembly_guide`) have no equivalent yet.
+  Possible later: a `Step N: … [new base]` marker that starts the context again from that step's parts.
+- **The 157 MB CLI:** downloaded on first use.
 
 ### 4. Skill
 
@@ -90,7 +178,8 @@ exploded-view convention for steps.
 
 1. Import (1) and printed parts (2): small, testable against a fixture `.sc`, no drawing questions. Tests skip
    when `solidcraft-cli` isn't available.
-2. Spike A vs B on a three-step fixture, then build (3).
+2. Guides (3): two headless runs per guide, SolidCraft drawing, cad-to-bom finishing. Fixture tests for the
+   projection, the grey and the steps' contents.
 3. Optional: write listings back. Store cad-to-bom's chosen listing and price on the component under a
    `dev.cadtobom.*` property, so the design file carries its sourcing. Only if the person wants it.
 
