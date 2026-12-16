@@ -7,3 +7,4 @@ build/
 .cad-to-bom/
 examples/*/bom-state.json
 *.tmp
+*.sc.bak
