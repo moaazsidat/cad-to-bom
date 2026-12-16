@@ -5,22 +5,22 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ## Unreleased
 
-### Fixed
-- Parts page: no sideways scroll with many shops. Find buttons in the Other column are badges (the shop's name
-  on hover), the section menu is capped in width, and below 1400 px the part panel opens as a sheet.
+## 0.4.0 - 2026-12-16
 
 ### Added
-- Assembly guides: an Assemble tab (`/assemble`) built from a `guide/` folder that text-to-cad's
-  `cad.assembly_guide` draws from the CAD. The kit to collect comes first (bought, printed, other parts and
-  `[[tools]]`, each showing whether it has arrived), then one step at a time, with each step's parts, letters
-  and 1:1 fasteners. Back and Next move between steps; marking a step done is a separate toggle. Reset
-  progress (on the kit page, or `assemble --reset`) unticks everything. It works on phones.
+- Assembly guides: an Assemble tab (`/assemble`) built from a `guide/` folder drawn from the CAD. The kit to
+  collect comes first (bought, printed, other parts and `[[tools]]`, each showing whether it has arrived), then
+  one step at a time, with each step's parts, letters and 1:1 fasteners. Back and Next move between steps;
+  Mark done sits beside Next. Reset progress (on the kit page, or `assemble --reset`) unticks everything. It
+  works on phones.
 - `cad-to-bom assemble`, `collect`, `step` and `guide-pdf` (the booklet printed to PDF with Chrome, Chromium
   or Edge). `bom.toml` takes `guide = "<folder>"` and `[[tools]]`.
 - `cad_to_bom.assembly_guide`: draws the guide's steps from build123d parts, the same module proposed to
   text-to-cad as `cad.assembly_guide`, so a guide doesn't wait on it. Needs build123d where the model runs.
 
 ### Fixed
+- Parts page: no sideways scroll with many shops. Find buttons in the Other column are badges (the shop's name
+  on hover), the section menu is capped in width, and below 1400 px the part panel opens as a sheet.
 - Phones: no sideways scrolling when a listing, a long part name or a URL in its notes is wider than the screen;
   listing chips wrap instead.
 
