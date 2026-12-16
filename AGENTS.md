@@ -15,6 +15,7 @@ cad-to-bom is a bill of materials, build checklist and cost tracker for CAD proj
 | `src/cad_to_bom/agent.py` | `doctor` and `update`: the install, the skill in agent folders, PyPI. |
 | `src/cad_to_bom/server.py` | `serve`: the page and its JSON API (`/api/project`, `/api/item`, `/api/mesh`). |
 | `src/cad_to_bom/web/index.html` | The page, one file. Desktop and phone layouts. |
+| `src/cad_to_bom/solidcraft.py` | SolidCraft designs: `import solidcraft` (BOM, STLs) and `guide solidcraft` (steps from exploded views), all through `solidcraft-cli`. |
 | `src/cad_to_bom/mesh.py`, `fx.py`, `markets.py` | STL/3MF measurement, exchange rates, marketplaces. |
 | `brand/` | The logo and its generator (`python3 brand/make.py brand`). |
 | `examples/desk-lamp/` | An example project. |

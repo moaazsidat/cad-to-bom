@@ -21,7 +21,8 @@ costs. The person reviews it all in a local page. You propose; they approve.
 | Find and record listings | `cad-to-bom search`, then `cad-to-bom link` | [Sourcing](references/sourcing.md) |
 | Check a substitute or a listing's specs | `cad-to-bom list --listings --json` | [Specs and review](references/specs-and-review.md) |
 | What's left to buy, and the cost | `cad-to-bom summary --currency <CUR>` | [Costs and currencies](references/costs-and-currencies.md) |
-| Assembly guide: kit, steps, PDF | text-to-cad's `cad.assembly_guide`, then `cad-to-bom assemble` | [Assembly](references/assembly.md) |
+| A SolidCraft design (`.sc`): BOM, printed parts, steps | `cad-to-bom import solidcraft`, `cad-to-bom guide solidcraft` | [SolidCraft](references/solidcraft.md) |
+| Assembly guide: kit, steps, PDF | `cad_to_bom.assembly_guide` (build123d) or a SolidCraft design, then `cad-to-bom assemble` | [Assembly](references/assembly.md) |
 | Show the person | `cad-to-bom serve -c <dir> --open` | |
 | Something is broken | `cad-to-bom doctor -c <dir>` | |
 

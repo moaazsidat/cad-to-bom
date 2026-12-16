@@ -1,0 +1,593 @@
+{
+ "commands": [
+  {
+   "command": "component.create",
+   "params": {
+    "name": "base plate"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 160,
+    "width": 80,
+    "height": 6,
+    "corner": [
+     -80,
+     -40,
+     0
+    ],
+    "body_name": "Base"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 6,
+    "base": [
+     -70,
+     15,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 6,
+    "base": [
+     -70,
+     -15,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 6,
+    "base": [
+     70,
+     15,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 6,
+    "base": [
+     70,
+     -15,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "component.metadata.set",
+   "params": {
+    "component": "base plate",
+    "part_number": "SH-BASE",
+    "description": "Base plate",
+    "material": "PETG"
+   }
+  },
+  {
+   "command": "component.activate",
+   "params": {
+    "component": "root"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "upright"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 10,
+    "width": 50,
+    "height": 90,
+    "corner": [
+     -75,
+     -25,
+     6
+    ],
+    "body_name": "Upright"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 22,
+    "height": 12,
+    "base": [
+     -76,
+     0,
+     80
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "Upright"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 3.3,
+    "height": 15,
+    "base": [
+     -70,
+     15,
+     6
+    ],
+    "operation": "cut",
+    "targets": [
+     "Upright"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 3.3,
+    "height": 15,
+    "base": [
+     -70,
+     -15,
+     6
+    ],
+    "operation": "cut",
+    "targets": [
+     "Upright"
+    ]
+   }
+  },
+  {
+   "command": "component.metadata.set",
+   "params": {
+    "component": "upright",
+    "part_number": "SH-UPRIGHT",
+    "description": "Upright",
+    "material": "PETG"
+   }
+  },
+  {
+   "command": "component.activate",
+   "params": {
+    "component": "root"
+   }
+  },
+  {
+   "command": "occurrence.copy",
+   "params": {
+    "component": "upright",
+    "translate": [
+     140,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "spool hub"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 40,
+    "height": 20,
+    "base": [
+     -40,
+     0,
+     80
+    ],
+    "axis": "X",
+    "body_name": "Hub"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 8.2,
+    "height": 22,
+    "base": [
+     -41,
+     0,
+     80
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "Hub"
+    ]
+   }
+  },
+  {
+   "command": "component.metadata.set",
+   "params": {
+    "component": "spool hub",
+    "part_number": "SH-HUB",
+    "description": "Spool hub",
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "component.activate",
+   "params": {
+    "component": "root"
+   }
+  },
+  {
+   "command": "occurrence.copy",
+   "params": {
+    "component": "spool hub",
+    "translate": [
+     60,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "axle"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 8,
+    "height": 170,
+    "base": [
+     -85,
+     0,
+     80
+    ],
+    "axis": "X",
+    "body_name": "Axle"
+   }
+  },
+  {
+   "command": "component.metadata.set",
+   "params": {
+    "component": "axle",
+    "part_number": "ROD-8x170",
+    "description": "Steel rod, 8 mm x 170 mm",
+    "material": "Steel",
+    "bom_type": "purchased"
+   }
+  },
+  {
+   "command": "component.activate",
+   "params": {
+    "component": "root"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "rubber foot"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 12,
+    "height": 6,
+    "base": [
+     -72,
+     -32,
+     -6
+    ],
+    "body_name": "Foot"
+   }
+  },
+  {
+   "command": "component.metadata.set",
+   "params": {
+    "component": "rubber foot",
+    "part_number": "FOOT-12x6",
+    "description": "Rubber foot, 12 mm x 6 mm, self-adhesive",
+    "material": "Rubber",
+    "bom_type": "purchased"
+   }
+  },
+  {
+   "command": "component.activate",
+   "params": {
+    "component": "root"
+   }
+  },
+  {
+   "command": "occurrence.copy",
+   "params": {
+    "component": "rubber foot",
+    "translate": [
+     144,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "occurrence.copy",
+   "params": {
+    "component": "rubber foot",
+    "translate": [
+     0,
+     64,
+     0
+    ]
+   }
+  },
+  {
+   "command": "occurrence.copy",
+   "params": {
+    "component": "rubber foot",
+    "translate": [
+     144,
+     64,
+     0
+    ]
+   }
+  },
+  {
+   "command": "parts.insert",
+   "params": {
+    "family": "socket_head_cap_screw",
+    "size": "M4",
+    "length": 16,
+    "at": [
+     [
+      -67.75,
+      15,
+      0
+     ],
+     [
+      -67.75,
+      -15,
+      0
+     ],
+     [
+      72.25,
+      15,
+      0
+     ],
+     [
+      72.25,
+      -15,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "parts.insert",
+   "params": {
+    "family": "bearing",
+    "size": "608",
+    "point": [
+     -75,
+     0,
+     80
+    ],
+    "direction": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "occurrence.copy",
+   "params": {
+    "component": "Bearing 608",
+    "translate": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "occurrence.move",
+   "params": {
+    "occurrence": "Bearing 608:2",
+    "space": "world",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "angle": "180 deg",
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "explode.create",
+   "params": {
+    "name": "Step 1: Screw the uprights to the base plate | From underneath; snug, not tight yet.",
+    "moves": [
+     {
+      "occurrence": "upright:1",
+      "translate": [
+       0,
+       0,
+       60
+      ]
+     },
+     {
+      "occurrence": "upright:2",
+      "translate": [
+       0,
+       0,
+       60
+      ]
+     },
+     {
+      "occurrence": "SHCS M4x16:1",
+      "translate": [
+       0,
+       0,
+       -30
+      ]
+     },
+     {
+      "occurrence": "SHCS M4x16:2",
+      "translate": [
+       0,
+       0,
+       -30
+      ]
+     },
+     {
+      "occurrence": "SHCS M4x16:3",
+      "translate": [
+       0,
+       0,
+       -30
+      ]
+     },
+     {
+      "occurrence": "SHCS M4x16:4",
+      "translate": [
+       0,
+       0,
+       -30
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "explode.create",
+   "params": {
+    "name": "Step 2: Press a bearing into each upright | Push square until it sits flush with the outside face.",
+    "moves": [
+     {
+      "occurrence": "Bearing 608:1",
+      "translate": [
+       -40,
+       0,
+       0
+      ]
+     },
+     {
+      "occurrence": "Bearing 608:2",
+      "translate": [
+       40,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "explode.create",
+   "params": {
+    "name": "Step 3: Thread the axle through the bearings and hubs | Left bearing, both hubs, then the right bearing.",
+    "moves": [
+     {
+      "occurrence": "axle:1",
+      "translate": [
+       150,
+       0,
+       0
+      ]
+     },
+     {
+      "occurrence": "spool hub:1",
+      "translate": [
+       0,
+       0,
+       50
+      ]
+     },
+     {
+      "occurrence": "spool hub:2",
+      "translate": [
+       0,
+       0,
+       50
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "explode.create",
+   "params": {
+    "name": "Step 4: Stick a rubber foot under each corner [below] | Clean the plate first so they hold.",
+    "moves": [
+     {
+      "occurrence": "rubber foot:1",
+      "translate": [
+       0,
+       0,
+       -25
+      ]
+     },
+     {
+      "occurrence": "rubber foot:2",
+      "translate": [
+       0,
+       0,
+       -25
+      ]
+     },
+     {
+      "occurrence": "rubber foot:3",
+      "translate": [
+       0,
+       0,
+       -25
+      ]
+     },
+     {
+      "occurrence": "rubber foot:4",
+      "translate": [
+       0,
+       0,
+       -25
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

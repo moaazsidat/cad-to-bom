@@ -187,6 +187,20 @@ whether it has arrived, then a step at a time, on a phone too. `cad-to-bom guide
 Drawing needs build123d where the model runs; cad-to-bom itself still installs nothing.
 See [the skill's reference](skills/cad-to-bom/references/assembly.md).
 
+### SolidCraft
+
+[SolidCraft](https://github.com/tangency-labs/solidcraft) designs work directly. `cad-to-bom import solidcraft
+design.sc` reads the design's own bill of materials into `bom.toml`:
+- catalogue screws and bearings, and purchased parts, become parts to buy;
+- plastic parts become printed parts, each exported as an STL;
+- running it again after a change keeps your listings.
+
+`cad-to-bom guide solidcraft design.sc` draws the assembly guide from exploded views named `Step N: title`.
+SolidCraft draws each step; cad-to-bom greys the parts fitted earlier and adds the dashed lines and lettered
+callouts. It needs `solidcraft-cli` (`uv tool install solidcraft`). [examples/spool-holder](examples/spool-holder)
+is a whole project built this way: the design, the BOM it imports and a four-step guide. See
+[the skill's reference](skills/cad-to-bom/references/solidcraft.md).
+
 ### Command line
 
 | Command | What it does |
@@ -199,6 +213,8 @@ See [the skill's reference](skills/cad-to-bom/references/assembly.md).
 | `cad-to-bom link <id> <market> <url> [--price] [--pack] [--currency] [--alt] [--spec k=v]` | Records a listing. |
 | `cad-to-bom verify <id> <listing> approved\|rejected\|unverified [--reason]` | Records whether a listing fits. |
 | `cad-to-bom status todo\|ordered\|have <ids...>` | Sets the status of one or more parts. |
+| `cad-to-bom import solidcraft design.sc [--dry-run] [--no-stl] [--stl-dir]` | Reads a SolidCraft design's bill of materials into `bom.toml`, printed parts as STLs. |
+| `cad-to-bom guide solidcraft design.sc [-o dir]` | Draws the assembly guide from the design's `Step N: ...` exploded views. |
 | `cad-to-bom import-md BOM.md` | Turns markdown BOM tables (with Qty and Part columns) into `[[parts]]`. |
 | `cad-to-bom assemble [--json] [--reset]` | Shows the kit to collect and the assembly steps, from the guide. `--reset` unticks every collected line and done step. |
 | `cad-to-bom collect <letters, ids or tools...> [--undo] [--all]` | Marks kit lines collected. |

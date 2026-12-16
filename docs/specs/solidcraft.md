@@ -1,6 +1,7 @@
 # Spec: SolidCraft as a CAD source
 
-Status: draft, 2026-12-16. Nothing here is built yet.
+Status: built (unreleased): `import solidcraft` and `guide solidcraft`, with `examples/spool-holder`. Written
+2026-12-16; where the build differs from this draft, the code and the skill's `references/solidcraft.md` win.
 
 [SolidCraft](https://github.com/tangency-labs/solidcraft) is open-source parametric CAD (Rust, MIT or Apache-2.0)
 with a desktop app, a web app, a headless CLI, a Python client and an MCP server. It is the first CAD tool besides

@@ -1,0 +1,123 @@
+{
+  "title": "Spool holder",
+  "steps": [
+    {
+      "n": 1,
+      "title": "Screw the uprights to the base plate",
+      "note": "From underneath; snug, not tight yet.",
+      "image": "step-01.svg",
+      "items": [
+        {
+          "id": "A",
+          "qty": 1
+        },
+        {
+          "id": "B",
+          "qty": 2
+        },
+        {
+          "id": "C",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Press a bearing into each upright",
+      "note": "Push square until it sits flush with the outside face.",
+      "image": "step-02.svg",
+      "items": [
+        {
+          "id": "D",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Thread the axle through the bearings and hubs",
+      "note": "Left bearing, both hubs, then the right bearing.",
+      "image": "step-03.svg",
+      "items": [
+        {
+          "id": "E",
+          "qty": 1
+        },
+        {
+          "id": "F",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Stick a rubber foot under each corner",
+      "note": "Clean the plate first so they hold.",
+      "image": "step-04.svg",
+      "items": [
+        {
+          "id": "G",
+          "qty": 4
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "A",
+      "name": "Base plate",
+      "bom": "printed-printed-base-plate",
+      "qty": 1,
+      "icon": "item-A.svg"
+    },
+    {
+      "id": "B",
+      "name": "Upright",
+      "bom": "printed-printed-upright",
+      "qty": 2,
+      "icon": "item-B.svg"
+    },
+    {
+      "id": "C",
+      "name": "Socket head cap screw M4x16",
+      "bom": "iso-4762-m4x16",
+      "qty": 4,
+      "icon": "item-C.svg",
+      "true_size": "item-C-1to1.svg",
+      "length_mm": 16.0
+    },
+    {
+      "id": "D",
+      "name": "Deep groove ball bearing (envelope) 608",
+      "bom": "608",
+      "qty": 2,
+      "icon": "item-D.svg"
+    },
+    {
+      "id": "E",
+      "name": "Steel rod, 8 mm x 170 mm",
+      "bom": "rod-8x170",
+      "qty": 1,
+      "icon": "item-E.svg"
+    },
+    {
+      "id": "F",
+      "name": "Spool hub",
+      "bom": "printed-printed-spool-hub",
+      "qty": 2,
+      "icon": "item-F.svg"
+    },
+    {
+      "id": "G",
+      "name": "Rubber foot, 12 mm x 6 mm, self-adhesive",
+      "bom": "foot-12x6",
+      "qty": 4,
+      "icon": "item-G.svg"
+    }
+  ],
+  "source": {
+    "tool": "solidcraft",
+    "design": "spool-holder.sc",
+    "sha256": "1412ccd08b5484ec"
+  }
+}

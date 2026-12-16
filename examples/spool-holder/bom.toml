@@ -1,0 +1,63 @@
+# Example project: a filament spool holder designed in SolidCraft (spool-holder.sc, built by spool-holder.json).
+# The parts below come from the design: `cad-to-bom import solidcraft spool-holder.sc`.
+# The assembly guide comes from its exploded views: `cad-to-bom guide solidcraft spool-holder.sc`.
+title = "Spool holder"
+currency = "USD"
+markets = ["amazon.com", "aliexpress", "mcmaster"]
+
+[printing]
+material = "PETG"
+
+[[tools]]
+name = "3 mm hex key"
+notes = "M4 socket head screws"
+
+# >>> solidcraft: spool-holder.sc
+# Written by `cad-to-bom import solidcraft spool-holder.sc`. Change these parts in SolidCraft and run it
+# again; listings and status are kept (they live in bom-state.json, by id).
+
+[[parts]]
+id = "608"
+section = "bearings"
+name = "Deep groove ball bearing (envelope) 608"
+qty = 2
+search = "Deep groove ball bearing (envelope) 608"
+specs = { material = "Steel", part_number = "608" }
+
+[[parts]]
+id = "foot-12x6"
+section = "parts"
+name = "Rubber foot, 12 mm x 6 mm, self-adhesive"
+qty = 4
+search = "Rubber foot, 12 mm x 6 mm, self-adhesive"
+specs = { material = "Rubber", part_number = "FOOT-12x6" }
+
+[[parts]]
+id = "iso-4762-m4x16"
+section = "fasteners"
+name = "Socket head cap screw M4x16"
+qty = 4
+search = "Socket head cap screw M4x16"
+specs = { thread = "M4", length_mm = 16, material = "Steel", part_number = "ISO 4762 M4x16" }
+
+[[parts]]
+id = "rod-8x170"
+section = "parts"
+name = "Steel rod, 8 mm x 170 mm"
+qty = 1
+search = "Steel rod, 8 mm x 170 mm"
+specs = { material = "Steel", part_number = "ROD-8x170" }
+
+[[printed]]
+section = "printed"
+paths = ["STL/solidcraft/Base_plate.stl", "STL/solidcraft/Upright.stl"]
+qty = { Base_plate = 1, Upright = 2 }
+material = "PETG"
+
+[[printed]]
+section = "printed"
+paths = ["STL/solidcraft/Spool_hub.stl"]
+qty = { Spool_hub = 2 }
+material = "PLA"
+
+# <<< solidcraft

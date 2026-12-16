@@ -25,6 +25,9 @@ kit of parts to steps.
 
 `guide = "<folder>"` in `bom.toml` points at a guide anywhere else; `guide/` beside `bom.toml` is the default.
 
+For a SolidCraft design, step 1 is `cad-to-bom guide solidcraft design.sc` instead of a script: see
+[SolidCraft](solidcraft.md). The rest is the same.
+
 ## Writing a guide script
 
 Beside the assembly, `<name>_guide.py`:

@@ -5,6 +5,13 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ## Unreleased
 
+### Added
+- SolidCraft designs: `cad-to-bom import solidcraft design.sc` reads the design's bill of materials into
+  `bom.toml` (catalogue and purchased parts to buy, plastic parts printed, with an STL each), and keeps listings
+  when run again. `cad-to-bom guide solidcraft design.sc` draws the assembly guide from exploded views named
+  `Step N: title`. Needs `solidcraft-cli`.
+- `examples/spool-holder`: a spool holder designed in SolidCraft, with the BOM it imports and a four-step guide.
+
 ## 0.4.0 - 2026-12-16
 
 ### Added

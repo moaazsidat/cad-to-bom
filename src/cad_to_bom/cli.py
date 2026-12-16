@@ -238,6 +238,60 @@ def cmd_guide_pdf(a):
     print(out)
 
 
+def _config_path(a):
+    p = pathlib.Path(a.config)
+    return p / "bom.toml" if p.is_dir() else p
+
+
+def _source(tool):
+    if tool != "solidcraft":
+        sys.exit(f"cad-to-bom: no {tool} support; supported: solidcraft")
+    from . import solidcraft
+    return solidcraft
+
+
+def cmd_import(a):
+    sc = _source(a.tool)
+    cfg = _config_path(a)
+    try:
+        r = sc.import_design(cfg, a.design, stl_dir=a.stl_dir, stl=not a.no_stl, dry_run=a.dry_run)
+    except sc.SolidCraftError as e:
+        sys.exit(f"cad-to-bom: {e}")
+    if a.dry_run:
+        return print(r["text"], end="")
+    kinds = {}
+    for row in r["rows"]:
+        k = sc.classify(row)[0]
+        kinds[k] = kinds.get(k, 0) + 1
+    print(f"{cfg}: {kinds.get('bought', 0)} bought and {kinds.get('printed', 0)} printed parts from {a.design}"
+          + (f"; {len(r['stls'])} STLs in {a.stl_dir}" if r.get("stls") else ""))
+    made = [sc.part_name(row) for row in r["rows"] if sc.classify(row)[1] == "made"]
+    if made:
+        print("  check these made parts (no plastic material, not bought): " + ", ".join(made))
+
+
+def cmd_guide(a):
+    sc = _source(a.tool)
+    cfg = _config_path(a)
+    title = None
+    if a.out:
+        out = pathlib.Path(a.out)
+    elif cfg.is_file():
+        pr = Project(cfg)
+        c = pr.cfg()
+        out = pr.root / (c.get("guide") or "guide")
+        title = c.get("title")
+    else:
+        out = pathlib.Path("guide")
+    try:
+        doc = sc.write_guide(a.design, out, bom_title=title)
+    except sc.SolidCraftError as e:
+        sys.exit(f"cad-to-bom: {e}")
+    print(f"{out}: {len(doc['steps'])} steps, {len(doc['items'])} items")
+    for s in doc["steps"]:
+        print(f"  {s['n']:>2}. {s['title']}  [" + ", ".join(f"{x['qty']}x {x['id']}" for x in s["items"]) + "]")
+
+
 def cmd_doctor(a):
     from .agent import doctor
     cfg = a.config if (pathlib.Path(a.config).exists() or a.config != "bom.toml") else None
@@ -315,6 +369,16 @@ def main(argv=None):
     s.add_argument("--undo", action="store_true", help="mark them not done")
     s = p("guide-pdf", cmd_guide_pdf, "write the assembly guide as a PDF booklet (needs Chrome or Chromium)")
     s.add_argument("-o", "--out", help="default: assembly-guide.pdf in the guide folder")
+    s = p("import", cmd_import, "read a CAD design's bill of materials into bom.toml, printed parts as STLs")
+    s.add_argument("tool", choices=("solidcraft",))
+    s.add_argument("design", help="the saved design (.sc)")
+    s.add_argument("--stl-dir", default="STL/solidcraft", help="where printed parts' STLs go (default STL/solidcraft)")
+    s.add_argument("--no-stl", action="store_true", help="don't export the printed parts")
+    s.add_argument("--dry-run", action="store_true", help="print the bom.toml block instead of writing it")
+    s = p("guide", cmd_guide, "draw the assembly guide from a CAD design's exploded views named 'Step N: ...'")
+    s.add_argument("tool", choices=("solidcraft",))
+    s.add_argument("design", help="the saved design (.sc)")
+    s.add_argument("-o", "--out", help="default: the project's guide folder")
     p("doctor", cmd_doctor, "check the install, the agent skill and (if there is one) bom.toml; include its output in bug reports")
     s = p("update", cmd_update, "upgrade cad-to-bom with uv and refresh the agent skill", config=False)
     s.add_argument("--skill-only", action="store_true", help="only refresh the agent skill")
