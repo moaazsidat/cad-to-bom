@@ -1,0 +1,127 @@
+{
+ "608": {
+  "listings": {
+   "l1": {
+    "checked": "2026-12-17",
+    "market": "amazon.com",
+    "pack": 10,
+    "price": 8.99,
+    "reason": "",
+    "role": "original",
+    "title": "608ZZ ball bearings, 8x22x7 mm, 10 pcs",
+    "url": "https://www.amazon.com/dp/B07H83VV6B",
+    "verdict": "approved",
+    "verified": "2026-12-17"
+   },
+   "l2": {
+    "checked": "2026-12-17",
+    "currency": "CAD",
+    "market": "aliexpress",
+    "pack": 20,
+    "price": 1.76,
+    "reason": "",
+    "role": "original",
+    "title": "608ZZ 8x22x7 mm bearings, 20 pcs",
+    "url": "https://www.aliexpress.us/item/3256805177056158.html",
+    "verdict": "approved",
+    "verified": "2026-12-17"
+   }
+  },
+  "t": "2026-12-17T15:11:31"
+ },
+ "foot-12x6": {
+  "listings": {
+   "l1": {
+    "checked": "2026-12-17",
+    "market": "amazon.com",
+    "pack": 200,
+    "price": 9.99,
+    "reason": "",
+    "role": "original",
+    "title": "Bumper Specialties BS06 rubber feet 12.7 x 6.4 mm, 200 pcs",
+    "url": "https://www.amazon.com/dp/B008UFKLZQ",
+    "verdict": "approved",
+    "verified": "2026-12-17"
+   },
+   "l2": {
+    "checked": "2026-12-17",
+    "market": "aliexpress",
+    "pack": 12,
+    "price": 0.99,
+    "reason": "",
+    "role": "original",
+    "title": "Self-adhesive rubber feet, 12.5 x 12.5 x 6 mm set, 12 pcs",
+    "url": "https://www.aliexpress.us/item/3256802623289140.html",
+    "verdict": "approved",
+    "verified": "2026-12-17"
+   }
+  },
+  "t": "2026-12-17T15:08:37"
+ },
+ "iso-4762-m4x16": {
+  "listings": {
+   "l1": {
+    "checked": "2026-12-17",
+    "market": "amazon.com",
+    "pack": 50,
+    "price": 7.99,
+    "reason": "",
+    "role": "original",
+    "specs": {
+     "length_mm": 16.0,
+     "thread": "M4"
+    },
+    "title": "M4 x 16 mm socket head cap screws, stainless, 50 pcs",
+    "url": "https://www.amazon.com/dp/B01H25K5EG",
+    "verdict": "approved",
+    "verified": "2026-12-17"
+   },
+   "l2": {
+    "checked": "2026-12-17",
+    "market": "aliexpress",
+    "pack": 20,
+    "price": 0.99,
+    "reason": "",
+    "role": "original",
+    "specs": {
+     "length_mm": 16.0,
+     "thread": "M4"
+    },
+    "title": "M4 DIN912 A2-70 socket head cap screws, 20 pcs",
+    "url": "https://www.aliexpress.us/item/2255799840356543.html",
+    "verdict": "approved",
+    "verified": "2026-12-17"
+   }
+  },
+  "t": "2026-12-17T15:08:37"
+ },
+ "rod-8x170": {
+  "listings": {
+   "l1": {
+    "checked": "2026-12-17",
+    "market": "amazon.com",
+    "pack": 2,
+    "price": 13.99,
+    "reason": "",
+    "role": "original",
+    "title": "8 mm x 600 mm hardened stainless rod, 2 pcs (cut to 170 mm)",
+    "url": "https://www.amazon.com/dp/B07GT4D7MV",
+    "verdict": "approved",
+    "verified": "2026-12-17"
+   },
+   "l2": {
+    "checked": "2026-12-17",
+    "market": "aliexpress",
+    "pack": 1,
+    "price": 1.09,
+    "reason": "",
+    "role": "original",
+    "title": "8 mm chrome hardened linear shaft, 200 mm",
+    "url": "https://www.aliexpress.us/item/3256808834714903.html",
+    "verdict": "approved",
+    "verified": "2026-12-17"
+   }
+  },
+  "t": "2026-12-17T15:08:37"
+ }
+}

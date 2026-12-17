@@ -5,6 +5,6 @@ dist/
 build/
 .pytest_cache/
 .cad-to-bom/
-examples/*/bom-state.json
+examples/**/bom-state.json
 *.tmp
 *.sc.bak
