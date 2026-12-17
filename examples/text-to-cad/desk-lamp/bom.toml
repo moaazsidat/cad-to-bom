@@ -1,4 +1,4 @@
-# Example project: a small desk lamp. Run:  cad-to-bom serve -c examples/desk-lamp
+# Example project: a small desk lamp. Run:  cad-to-bom serve -c examples/text-to-cad/desk-lamp
 # The listing URLs below point at example.com: they are placeholders to show the fields, not real products.
 title = "Desk lamp"
 currency = "USD"

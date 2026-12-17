@@ -18,7 +18,7 @@ cad-to-bom is a bill of materials, build checklist and cost tracker for CAD proj
 | `src/cad_to_bom/solidcraft.py` | SolidCraft designs: `import solidcraft` (BOM, STLs) and `guide solidcraft` (steps from exploded views), all through `solidcraft-cli`. |
 | `src/cad_to_bom/mesh.py`, `fx.py`, `markets.py` | STL/3MF measurement, exchange rates, marketplaces. |
 | `brand/` | The logo and its generator (`python3 brand/make.py brand`). |
-| `examples/desk-lamp/` | An example project. |
+| `examples/text-to-cad/`, `examples/solidcraft/` | Example projects, grouped by the CAD tool they come from (`desk-lamp`, `spool-holder`). |
 | `docs/` | Install guide, and `contributing/` (writing the skill, releases). |
 | `tests/` | pytest. |
 | `CHANGELOG.md` | What changed in each release; `Unreleased` at the top. |

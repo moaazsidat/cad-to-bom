@@ -11,7 +11,7 @@ import pytest
 from cad_to_bom import solidcraft as sc
 from cad_to_bom.project import Project
 
-EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "examples" / "spool-holder"
+EXAMPLE = pathlib.Path(__file__).resolve().parents[1] / "examples" / "solidcraft" / "spool-holder"
 
 
 def row(**kw):

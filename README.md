@@ -48,7 +48,7 @@ Then ask your agent for a parts list:
 
 > What's left to buy, what needs my review, and what does it cost in CAD?
 
-The agent writes `bom.toml`, finds listings with its browser and records them with the CLI. You review everything in a local page: `cad-to-bom serve -c lamp --open`. Try it on the example with `cad-to-bom serve -c examples/desk-lamp --open`.
+The agent writes `bom.toml`, finds listings with its browser and records them with the CLI. You review everything in a local page: `cad-to-bom serve -c lamp --open`. Try it on the example with `cad-to-bom serve -c examples/text-to-cad/desk-lamp --open`.
 
 ## Features
 
@@ -197,7 +197,7 @@ design.sc` reads the design's own bill of materials into `bom.toml`:
 
 `cad-to-bom guide solidcraft design.sc` draws the assembly guide from exploded views named `Step N: title`.
 SolidCraft draws each step; cad-to-bom greys the parts fitted earlier and adds the dashed lines and lettered
-callouts. It needs `solidcraft-cli` (`uv tool install solidcraft`). [examples/spool-holder](examples/spool-holder)
+callouts. It needs `solidcraft-cli` (`uv tool install solidcraft`). [examples/solidcraft/spool-holder](examples/solidcraft/spool-holder)
 is a whole project built this way: the design, the BOM it imports and a four-step guide. See
 [the skill's reference](skills/cad-to-bom/references/solidcraft.md).
 

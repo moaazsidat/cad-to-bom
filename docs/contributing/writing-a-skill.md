@@ -32,4 +32,4 @@ judge the hard cases. Link it from the task table.
 ## Trying it
 
 Copy it into an agent folder (see [CONTRIBUTING.md](../../CONTRIBUTING.md#test-in-an-agent-app)) and ask for
-real tasks on `examples/desk-lamp`. Read the transcript: where the agent guessed, the skill was missing a line.
+real tasks on `examples/text-to-cad/desk-lamp`. Read the transcript: where the agent guessed, the skill was missing a line.

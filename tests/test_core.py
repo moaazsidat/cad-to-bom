@@ -10,7 +10,7 @@ from cad_to_bom import mesh
 from cad_to_bom.cli import main
 from cad_to_bom.project import Project, qty_num, qty_unit, spec_diff
 
-EXAMPLE = pathlib.Path(__file__).parents[1] / "examples" / "desk-lamp"
+EXAMPLE = pathlib.Path(__file__).parents[1] / "examples" / "text-to-cad" / "desk-lamp"
 FX = '\n[fx]\nrates = { CAD = 1.40, GBP = 0.80, EUR = 0.90 }\n'
 
 

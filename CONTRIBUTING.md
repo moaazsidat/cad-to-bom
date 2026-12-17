@@ -11,7 +11,7 @@ Branch from `main` and open the pull request against `moaazsidat/cad-to-bom:main
 ```bash
 python -m venv .venv && .venv/bin/pip install -e '.[test]'
 .venv/bin/pytest -q
-.venv/bin/cad-to-bom serve -c examples/desk-lamp --open
+.venv/bin/cad-to-bom serve -c examples/text-to-cad/desk-lamp --open
 ```
 
 cad-to-bom has no runtime dependencies and supports Python 3.11+. Keep it that way: standard library only.
@@ -39,7 +39,7 @@ Point an agent at this checkout instead of the released skill:
 - **Codex:** `cp -r skills/cad-to-bom ~/.codex/skills/`.
 - **Others:** `cp -r skills/cad-to-bom ~/.agents/skills/`.
 
-Then ask it for a parts list in `examples/desk-lamp`, and watch which commands it runs.
+Then ask it for a parts list in `examples/text-to-cad/desk-lamp`, and watch which commands it runs.
 
 ## Versions and releases
 
