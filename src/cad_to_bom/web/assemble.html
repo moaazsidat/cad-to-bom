@@ -166,7 +166,7 @@ function kitRow(k){
   const steps=k.steps.length?` · step${k.steps.length>1?"s":""} ${k.steps.join(", ")}`:"";
   return `<div class="k${k.collected?" got":""}" data-key="${esc(k.key)}" role="checkbox" aria-checked="${k.collected}" tabindex="0">
     <span class="box"></span><span class="ic">${icon(k)}${k.item?`<span class="lt">${esc(k.item)}</span>`:""}</span>
-    <span><div class="nm">${esc(k.name)}</div><div class="meta"><span class="qty">×${esc(k.qty)}</span>${steps}${st}${k.notes?" · "+esc(k.notes):""}</div></span></div>`;}
+    <span><div class="nm">${esc(k.name)}</div><div class="meta"><span class="qty">×${esc(k.qty)}</span>${k.from?` · from ${esc(k.from)}`:""}${steps}${st}${k.notes?" · "+esc(k.notes):""}</div></span></div>`;}
 function overview(){
   const p=A.progress,next=A.steps.find(s=>!s.done)||A.steps[0];
   let h=`<h1>${esc(A.title)}</h1><div class="sub">${A.steps.length} steps · ${A.kit.length} kinds of part${A.title!==A.project?` · ${esc(A.project)}`:""}</div>
@@ -194,7 +194,7 @@ function stepView(n){
   const s=A.steps[i];
   const parts=s.items.map(x=>{const it=itemOf(x.id),k=kitOf(x.id)||{};
     return `<div class="p"><span class="ic">${it.icon?`<img src="${g(it.icon)}" alt="">`:""}<span class="lt">${esc(x.id)}</span></span>
-      <span><div><span class="x">${x.qty}×</span> ${esc(k.name||it.name)}</div>${k.kind==="bought"&&k.status!=="have"?`<div class="meta warn">${STL[k.status]||""}</div>`:""}${oneToOne(it)}</span></div>`;}).join("");
+      <span><div><span class="x">${x.qty}×</span> ${esc(k.name||it.name)}</div>${k.from?`<div class="meta">from ${esc(k.from)}</div>`:""}${k.kind==="bought"&&k.status!=="have"?`<div class="meta warn">${STL[k.status]||""}</div>`:""}${oneToOne(it)}</span></div>`;}).join("");
   $("#main").innerHTML=`<div class="step"><div class="draw"><span class="big">${s.n}</span><img src="${g(s.image)}" alt="Step ${s.n}"></div>
     <div class="side"><div class="sub">Step ${s.n} of ${A.steps.length}</div><h1>${esc(s.title)}</h1>${s.note?`<div>${esc(s.note)}</div>`:""}
     <div class="strip">${parts}</div></div></div>`;

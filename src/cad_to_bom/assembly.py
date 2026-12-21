@@ -66,13 +66,21 @@ def report(project, report=None):
     for s in (g or {}).get("steps", []):
         for it in s.get("items", []):
             steps_of.setdefault(it["id"], []).append(s["n"])
+    # One BOM part can supply different things (a spring assortment: the pinch spring and the dancer
+    # spring). Then each is its own kit line, named for what to pick, with the part it comes from.
+    names = {}
+    for it in (g or {}).get("items", []):
+        if it.get("bom"):
+            names.setdefault(it["bom"], set()).add(it["name"].strip().lower())
     for it in (g or {}).get("items", []):
         b = bom.get(it.get("bom") or "")
         if it.get("bom") and not b:
             problems.append(f"item {it['id']} ({it['name']}): no BOM part {it['bom']!r}")
-        key = it.get("bom") or f"item:{it['id']}"
+        split = b is not None and len(names.get(it["bom"], ())) > 1
+        key = f"{it['bom']}#{it['id']}" if split else it.get("bom") or f"item:{it['id']}"
+        name = (it["name"][:1].upper() + it["name"][1:]) if split or not b else b["name"]
         kit.append({
-            "key": key, "item": it["id"], "name": b["name"] if b else it["name"], "qty": it.get("qty", 0),
+            "key": key, "item": it["id"], "name": name, "from": b["name"] if split else None, "qty": it.get("qty", 0),
             "kind": b["kind"] if b else "other", "bom": it.get("bom"), "status": b["status"] if b else None,
             "icon": it.get("icon"), "true_size": it.get("true_size"), "length_mm": it.get("length_mm"),
             "steps": steps_of.get(it["id"], []), "collected": bool(st["collected"].get(key))})

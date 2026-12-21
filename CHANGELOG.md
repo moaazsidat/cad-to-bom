@@ -5,6 +5,10 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ## Unreleased
 
+### Fixed
+- Assemble: when one bought part supplies different things (a spring assortment for two different springs),
+  the kit lists each one by its own name, with the part it comes from, instead of one merged line.
+
 ## 0.5.0 - 2026-12-17
 
 ### Added

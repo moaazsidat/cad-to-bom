@@ -224,3 +224,21 @@ def test_assembly_unknown_bom_id(tmp_path):
     g["items"][0]["bom"] = "nope"
     f.write_text(json.dumps(g))
     assert "no BOM part 'nope'" in assembly.report(pr)["problems"][0]
+
+
+def test_assembly_one_part_supplies_two_items(tmp_path):
+    import json
+    from cad_to_bom import assembly
+    pr = _guide_project(tmp_path)
+    f = tmp_path / "guide" / "guide.json"
+    g = json.loads(f.read_text())
+    g["items"][1].update(name="long screw", bom="parts-bought-m3-screw")
+    f.write_text(json.dumps(g))
+    kit = {k["item"]: k for k in assembly.report(pr)["kit"] if k["item"]}
+    assert kit["A"]["name"] == "Screw" and kit["B"]["name"] == "Long screw"
+    assert kit["A"]["from"] == "M3 screw" and kit["A"]["key"] != kit["B"]["key"]
+    # the same item listed twice under one part still makes one line
+    g["items"][1]["name"] = "screw"
+    f.write_text(json.dumps(g))
+    kit = [k for k in assembly.report(pr)["kit"] if k["item"]]
+    assert len(kit) == 1 and kit[0]["qty"] == 5 and kit[0]["from"] is None
