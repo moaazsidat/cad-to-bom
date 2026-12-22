@@ -242,3 +242,80 @@ def test_assembly_one_part_supplies_two_items(tmp_path):
     f.write_text(json.dumps(g))
     kit = [k for k in assembly.report(pr)["kit"] if k["item"]]
     assert len(kit) == 1 and kit[0]["qty"] == 5 and kit[0]["from"] is None
+
+
+KIT_TOML = '''title = "t"
+currency = "USD"
+markets = ["amazon.com"]
+[[kits]]
+id = "springs"
+name = "Spring assortment"
+links = [{ market = "amazon.com", url = "https://example.com/s", price = 9.0 }]
+[[parts]]
+id = "pinch"
+name = "Pinch spring"
+kit = "springs"
+specs = { wire_mm = 0.6 }
+[[parts]]
+id = "dancer"
+name = "Dancer spring"
+kit = "springs"
+[[parts]]
+id = "screw"
+name = "M3 screw"
+qty = 4
+links = [{ market = "amazon.com", url = "https://example.com/m3", price = 1.0 }]
+'''
+
+
+def _kit_project(tmp_path):
+    from cad_to_bom.project import Project
+    (tmp_path / "bom.toml").write_text(KIT_TOML)
+    return Project(tmp_path / "bom.toml", offline=True)
+
+
+def test_kit_bought_once(tmp_path):
+    pr = _kit_project(tmp_path)
+    r = pr.report()
+    it = {d["id"]: d for d in r["items"]}
+    # both parts are listed, the kit's price counts once
+    assert it["pinch"]["cost"]["line"] == 9.0 and it["dancer"]["cost"] == {**it["pinch"]["cost"], "line": 0.0, "shared": True}
+    assert r["totals"]["all"] == 13.0
+    assert it["pinch"]["kit"]["with"] == ["Dancer spring"] and it["pinch"]["listings"][0]["url"].endswith("/s")
+    # the kit's listing isn't checked against one part's specs
+    assert not it["pinch"]["flags"]["review"]
+    # status set on one part is the kit's, so both move
+    pr.update("pinch", {"status": "ordered"})
+    it = {d["id"]: d for d in pr.report()["items"]}
+    assert it["pinch"]["status"] == it["dancer"]["status"] == "ordered"
+    # a listing added to a part goes on the kit
+    pr.update("dancer", {"listing": {"market": "amazon.com", "url": "https://example.com/s2", "price": 7.0}})
+    assert len(pr.report()["kits"][0]["listings"]) == 2
+
+
+def test_kit_bought_each(tmp_path):
+    pr = _kit_project(tmp_path)
+    pr.update("springs", {"status": "ordered"})
+    pr.update("pinch", {"order": "each"})
+    r = pr.report()
+    it = {d["id"]: d for d in r["items"]}
+    assert r["kits"][0]["order"] == "each" and it["pinch"]["kit"]["order"] == "each"
+    # the parts keep the kit's status, then go their own way
+    assert it["pinch"]["status"] == it["dancer"]["status"] == "ordered"
+    pr.update("pinch", {"status": "have", "listing": {"market": "amazon.com", "url": "https://example.com/p", "price": 2.0,
+                                          "specs": {"wire_mm": 0.6}}})
+    it = {d["id"]: d for d in pr.report()["items"]}
+    assert it["pinch"]["status"] == "have" and it["dancer"]["status"] == "ordered"
+    assert it["pinch"]["cost"]["line"] == 2.0 and it["dancer"]["cost"] is None
+    # back to the kit: the part's own listing is kept for later
+    pr.update("springs", {"order": "kit"})
+    it = {d["id"]: d for d in pr.report()["items"]}
+    assert it["pinch"]["cost"]["line"] == 9.0 and pr.state()["pinch"]["listings"]
+
+
+def test_kit_unknown(tmp_path):
+    import pytest
+    from cad_to_bom.project import Project
+    (tmp_path / "bom.toml").write_text(KIT_TOML.replace('kit = "springs"\nspecs', 'kit = "nope"\nspecs'))
+    with pytest.raises(ValueError, match="kit 'nope' isn't in"):
+        Project(tmp_path / "bom.toml", offline=True).report()

@@ -63,10 +63,12 @@ def qty_unit(q):
     return m.group(1).lower().strip(".") if m else ""
 
 
-TOP_KEYS = {"title", "currency", "markets", "sections", "parts", "printed", "printing", "fx", "guide", "tools"}
+ORDERS = ("kit", "each")   # a kit's parts bought as the one kit, or each on its own
+TOP_KEYS = {"title", "currency", "markets", "sections", "parts", "kits", "printed", "printing", "fx", "guide", "tools"}
 KEYS = {
     "sections": {"id", "title"},
-    "parts": {"section", "name", "qty", "buy", "notes", "search", "id", "specs", "links"},
+    "parts": {"section", "name", "qty", "buy", "notes", "search", "id", "specs", "links", "kit"},
+    "kits": {"id", "name", "notes", "search", "specs", "links", "order", "buy"},
     "parts.links": {"id", "market", "url", "price", "currency", "pack", "title", "note", "from", "role", "specs",
                     "checked", "verdict", "reason"},
     "printed": {"paths", "qty", "material", "section", "notes"},
@@ -103,6 +105,20 @@ def _check_keys(c, where):
                 bad.append(f"{at}: needs a name")
             for j, l in enumerate(p.get("links", [])):
                 look(l, KEYS["parts.links"], f"{at} links[{j}]")
+    kit_ids = set()
+    for i, k in enumerate(c.get("kits", [])):
+        look(k, KEYS["kits"], f"kits[{i}]")
+        if isinstance(k, dict):
+            if not k.get("id") or not k.get("name"):
+                bad.append(f"kits[{i}]: needs an id and a name")
+            if k.get("order", "kit") not in ORDERS:
+                bad.append(f"kits[{i}]: order should be one of {', '.join(ORDERS)}")
+            for j, l in enumerate(k.get("links", [])):
+                look(l, KEYS["parts.links"], f"kits[{i}] links[{j}]")
+            kit_ids.add(k.get("id"))
+    for i, p in enumerate(c.get("parts", [])):
+        if isinstance(p, dict) and p.get("kit") is not None and p["kit"] not in kit_ids:
+            bad.append(f"parts[{i}] ({p.get('name')}): kit {p['kit']!r} isn't in [[kits]]")
     for i, g in enumerate(c.get("printed", [])):
         look(g, KEYS["printed"], f"printed[{i}]")
     for i, t in enumerate(c.get("tools", [])):
@@ -159,7 +175,7 @@ class Project:
         for p in c.get("parts", []):
             add(p.get("section", "parts"), {
                 "kind": "bought", "qty": p.get("qty", 1), "buy": p.get("buy"), "name": p["name"], "notes": p.get("notes", ""),
-                "search": p.get("search", p["name"]), "id": p.get("id"),
+                "search": p.get("search", p["name"]), "id": p.get("id"), "kit_id": p.get("kit"),
                 "specs": p.get("specs", {}),
                 "seed": {l.get("id", f"cfg{i}"): {**l, "role": l.get("role", "original")} for i, l in enumerate(p.get("links", []))}})
 
@@ -186,6 +202,24 @@ class Project:
             if d["kind"] == "printed":
                 d.update(self.mesh_stats(d.pop("_path")))
         return sections, out
+
+    def kits(self, c=None):
+        """[[kits]]: one purchase that supplies several parts. Bought like a part with qty 1."""
+        c = c or self.cfg()
+        return [{"kind": "kit", "id": k["id"], "name": k["name"], "qty": 1, "buy": k.get("buy"), "notes": k.get("notes", ""),
+                 "search": k.get("search", k["name"]), "specs": k.get("specs", {}), "order": k.get("order", "kit"),
+                 "seed": {l.get("id", f"cfg{i}"): {**l, "role": l.get("role", "original")} for i, l in enumerate(k.get("links", []))}}
+                for k in c.get("kits", [])]
+
+    def kit_target(self, iid, c=None):
+        """(kit id, order) when iid is a kit or a part of one; (None, None) otherwise."""
+        c = c or self.cfg()
+        st = self.state()
+        kits = {k["id"]: k for k in c.get("kits", [])}
+        kid = iid if iid in kits else next((d["kit_id"] for d in self.items(c)[1] if d["id"] == iid and d.get("kit_id")), None)
+        if kid is None:
+            return None, None
+        return kid, (st.get(kid, {}).get("order") or kits[kid].get("order", "kit"))
 
     def mesh_stats(self, path):
         if self._mesh_cache is None:
@@ -222,11 +256,42 @@ class Project:
         listing {id?, market, url, price, currency, pack, title, note, from, role ("original" | "alt"), specs {}}
             adds a listing (or replaces the one with that id),
         verdict {"id": listing id, "verdict": "unverified" | "approved" | "rejected", "reason": ...},
-        remove (listing id)."""
+        remove (listing id),
+        order ("kit" | "each", for a kit or any of its parts).
+        A part bought as a kit: status, listings, verdicts and pick go to the kit; the note stays on the part."""
+        c = self.cfg()
+        kid, order = self.kit_target(iid, c)
+        patch = dict(patch)
+        if kid and kid != iid:
+            if "order" in patch:
+                self.update(kid, {"order": patch.pop("order")})
+                order = self.kit_target(kid, c)[1]
+            if order == "kit":
+                buying = {k: patch.pop(k) for k in ("status", "pick", "listing", "verdict", "remove") if k in patch}
+                out = self.update(kid, buying) if buying else {}
+                if not patch:
+                    return out
+        if "order" in patch:
+            if kid != iid:
+                raise ValueError(f"{iid} isn't a kit or part of one")
+            if patch["order"] not in ORDERS:
+                raise ValueError(f"order must be one of {ORDERS}")
+            if patch["order"] == "each":
+                # the parts take the kit's status with them, so nothing bought looks unbought
+                st0 = self.state()
+                ks = st0.get(kid, {}).get("status")
+                for d in self.items(c)[1]:
+                    if d.get("kit_id") == kid and ks and not st0.get(d["id"], {}).get("status"):
+                        self._write(d["id"], {"status": ks})
+        return self._write(iid, patch)
+
+    def _write(self, iid, patch):
         with self.lock:
             st = self.state()
             cur = st.get(iid, {})
             L = cur.setdefault("listings", {})
+            if "order" in patch:
+                cur["order"] = patch["order"]
             if "status" in patch:
                 if patch["status"] not in STATUSES:
                     raise ValueError(f"status must be one of {STATUSES}")
@@ -286,7 +351,7 @@ class Project:
             return cur
 
     def _seed(self, iid):
-        return next((d.get("seed", {}) for d in self.items()[1] if d["id"] == iid), {})
+        return next((d.get("seed", {}) for d in self.items()[1] + self.kits() if d["id"] == iid), {})
 
     # ---- money
     def fx(self, c):
@@ -295,6 +360,42 @@ class Project:
             self._fx = (datetime.datetime.now().timestamp(),
                         fxmod.rates(self.cache_dir / "fx.json", c.get("fx", {}).get("rates"), self.offline))
         return self._fx[1]
+
+    def _buying(self, d, s, q, c, cur, fx, mkts):
+        """A bought part's (or kit's) listings, search links, review flags, pick and cost, from its state s."""
+        seed = d.pop("seed", {})
+        listings = {**seed, **s.get("listings", {})}
+        listings = {k: dict(v) for k, v in listings.items() if v}
+        for lid, l in listings.items():
+            l["id"] = lid
+            l.setdefault("role", "original")
+            l.setdefault("verdict", "unverified")
+            l.setdefault("currency", mkts.get(l["market"], {"currency": c["currency"]})["currency"])
+            pack = l.get("pack", 1) or 1
+            l["unit"] = fxmod.convert(l["price"] / pack, l["currency"], cur, fx) if l.get("price") is not None else None
+            l["approx"] = l["currency"] != cur
+            l["diffs"] = spec_diff(d["specs"], l.get("specs", {}))
+            # an alternative, or a listing whose specs differ from the part's, needs someone to approve it
+            l["review"] = l["verdict"] == "unverified" and (l["role"] == "alt" or bool(l["diffs"]))
+            l["usable"] = l["verdict"] != "rejected" and not l["review"]
+        d["listings"] = sorted(listings.values(), key=lambda l: (l["market"], l["role"] != "original", l["id"]))
+        d["search_urls"] = {m["id"]: mk.search_url(m, d["search"]) for m in c["markets"]}
+        d["flags"] = {"review": sum(l["review"] for l in d["listings"]),
+                      "rejected": sum(l["verdict"] == "rejected" for l in d["listings"])}
+        priced = {l["id"]: l for l in d["listings"] if l["unit"] is not None and l["usable"]}
+        pick = s.get("pick") if s.get("pick") in priced else (min(priced, key=lambda k: priced[k]["unit"]) if priced else None)
+        d["pick"] = pick
+        if pick and q is not None:
+            l = priced[pick]
+            pack = l.get("pack", 1) or 1
+            if d.get("buy") is not None:                      # listings to buy, set in bom.toml
+                packs = int(d["buy"])
+            elif qty_unit(d["qty"]) not in COUNT_WORDS:      # "375 g", "1 m": one listing covers it
+                packs = 1
+            else:
+                packs = math.ceil(q / pack - 1e-9)
+            d["cost"] = {"line": packs * fxmod.convert(l["price"], l["currency"], cur, fx), "unit": l["unit"],
+                         "packs": packs, "listing": pick, "market": l["market"], "approx": l["approx"]}
 
     def report(self, currency=None):
         """Everything the page shows: config, items with their effective links, status and cost, and totals."""
@@ -306,6 +407,15 @@ class Project:
         mkts = {m["id"]: m for m in c["markets"]}
         pr = c.get("printing", {})
         tot = {"all": 0.0, "have": 0.0, "ordered": 0.0, "todo": 0.0, "unpriced": 0, "sections": {}}
+        kits = {}
+        for k in self.kits(c):
+            s = st.get(k["id"], {})
+            k["order"] = s.get("order") or k["order"]
+            k["status"] = s.get("status") or "todo"
+            k["cost"] = None
+            self._buying(k, s, 1, c, cur, fx, mkts)
+            k["parts"] = [d["id"] for d in items if d.get("kit_id") == k["id"]]
+            kits[k["id"]] = k
         for d in items:
             s = st.get(d["id"], {})
             d["status"] = s.get("status") or ("have" if s.get("done") else "todo")
@@ -313,39 +423,7 @@ class Project:
             q = qty_num(d["qty"])
             d["cost"] = None
             if d["kind"] == "bought":
-                seed = d.pop("seed", {})
-                listings = {**seed, **s.get("listings", {})}
-                listings = {k: dict(v) for k, v in listings.items() if v}
-                for lid, l in listings.items():
-                    l["id"] = lid
-                    l.setdefault("role", "original")
-                    l.setdefault("verdict", "unverified")
-                    l.setdefault("currency", mkts.get(l["market"], {"currency": c["currency"]})["currency"])
-                    pack = l.get("pack", 1) or 1
-                    l["unit"] = fxmod.convert(l["price"] / pack, l["currency"], cur, fx) if l.get("price") is not None else None
-                    l["approx"] = l["currency"] != cur
-                    l["diffs"] = spec_diff(d["specs"], l.get("specs", {}))
-                    # an alternative, or a listing whose specs differ from the part's, needs someone to approve it
-                    l["review"] = l["verdict"] == "unverified" and (l["role"] == "alt" or bool(l["diffs"]))
-                    l["usable"] = l["verdict"] != "rejected" and not l["review"]
-                d["listings"] = sorted(listings.values(), key=lambda l: (l["market"], l["role"] != "original", l["id"]))
-                d["search_urls"] = {m["id"]: mk.search_url(m, d["search"]) for m in c["markets"]}
-                d["flags"] = {"review": sum(l["review"] for l in d["listings"]),
-                              "rejected": sum(l["verdict"] == "rejected" for l in d["listings"])}
-                priced = {l["id"]: l for l in d["listings"] if l["unit"] is not None and l["usable"]}
-                pick = s.get("pick") if s.get("pick") in priced else (min(priced, key=lambda k: priced[k]["unit"]) if priced else None)
-                d["pick"] = pick
-                if pick and q is not None:
-                    l = priced[pick]
-                    pack = l.get("pack", 1) or 1
-                    if d.get("buy") is not None:                      # listings to buy, set in bom.toml
-                        packs = int(d["buy"])
-                    elif qty_unit(d["qty"]) not in COUNT_WORDS:      # "375 g", "1 m": one listing covers it
-                        packs = 1
-                    else:
-                        packs = math.ceil(q / pack - 1e-9)
-                    d["cost"] = {"line": packs * fxmod.convert(l["price"], l["currency"], cur, fx), "unit": l["unit"],
-                                 "packs": packs, "listing": pick, "market": l["market"], "approx": l["approx"]}
+                self._buying(d, s, q, c, cur, fx, mkts)
             else:
                 mat = d["material"]
                 dens = pr.get("density", {}).get(mat, DENSITY.get(mat.upper(), 1.24))
@@ -355,6 +433,19 @@ class Project:
                     pcur = pr.get("currency", c["currency"])
                     unit = fxmod.convert(d["grams"] / 1000 * price, pcur, cur, fx)
                     d["cost"] = {"line": unit * q if unit is not None else None, "unit": unit, "approx": pcur != cur}
+            k = kits.get(d.get("kit_id"))
+            if k:
+                names = [i["name"] for i in items if i["id"] in k["parts"] and i["id"] != d["id"]]
+                d["kit"] = {"id": k["id"], "name": k["name"], "order": k["order"], "with": names,
+                            "first": k["parts"][0] == d["id"]}
+                if k["order"] == "kit":
+                    # one purchase: the kit's listings and status; its cost on the first part, shared by the rest
+                    d["status"] = k["status"]
+                    for key in ("listings", "search_urls", "flags", "pick"):
+                        d[key] = k[key]
+                    d["cost"] = k["cost"] if d["kit"]["first"] else ({**k["cost"], "line": 0.0, "shared": True} if k["cost"] else None)
+                    if not d["kit"]["first"] and d["cost"] is None:
+                        d["cost"] = {"line": 0.0, "shared": True}
             line = (d["cost"] or {}).get("line")
             if line is None:
                 tot["unpriced"] += 1 if q else 0
@@ -365,5 +456,5 @@ class Project:
             sec["all"] += line
             sec[d["status"]] += line
         return {"title": c["title"], "currency": cur, "default_currency": c["currency"], "markets": c["markets"],
-                "sections": sections, "items": items, "totals": tot,
+                "sections": sections, "items": items, "kits": list(kits.values()), "totals": tot,
                 "fx": {"date": fx.get("date"), "source": fx.get("source"), "currencies": sorted(fx["rates"])}}

@@ -80,7 +80,7 @@ def report(project, report=None):
         key = f"{it['bom']}#{it['id']}" if split else it.get("bom") or f"item:{it['id']}"
         name = (it["name"][:1].upper() + it["name"][1:]) if split or not b else b["name"]
         kit.append({
-            "key": key, "item": it["id"], "name": name, "from": b["name"] if split else None, "qty": it.get("qty", 0),
+            "key": key, "item": it["id"], "name": name, "from": b["name"] if split else ((b.get("kit") or {}).get("name") if b and (b.get("kit") or {}).get("order") == "kit" else None), "qty": it.get("qty", 0),
             "kind": b["kind"] if b else "other", "bom": it.get("bom"), "status": b["status"] if b else None,
             "icon": it.get("icon"), "true_size": it.get("true_size"), "length_mm": it.get("length_mm"),
             "steps": steps_of.get(it["id"], []), "collected": bool(st["collected"].get(key))})

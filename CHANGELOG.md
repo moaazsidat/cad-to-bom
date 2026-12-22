@@ -5,6 +5,13 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ## Unreleased
 
+### Added
+- Kits: one purchase that supplies several parts, such as a spring assortment. Each part keeps its own line and
+  specs and points at a `[[kits]]` entry with `kit = "<id>"`; the kit's listings, price and status are shared,
+  so it's bought once and its price counts once. The Parts page tags each part with its kit and switches it
+  between One kit and Each part; `cad-to-bom kit [id] [--order kit|each]` does the same. Assemble names the kit
+  each part comes from.
+
 ### Fixed
 - Assemble: when one bought part supplies different things (a spring assortment for two different springs),
   the kit lists each one by its own name, with the part it comes from, instead of one merged line.

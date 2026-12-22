@@ -91,6 +91,16 @@ specs = { bore_mm = 8, od_mm = 22, width_mm = 7, seal = "2RS" }
   pack = 10
   specs = { bore_mm = 8, od_mm = 22, width_mm = 7, seal = "2RS" }
 
+[[parts]]                                         # parts that come out of one kit share it
+id = "pinch-spring"
+name = "Pinch spring"
+kit = "springs"
+
+[[kits]]                                          # bought once; its listings, price and status are its parts'
+id = "springs"
+name = "Extension spring assortment"
+order = "kit"                                     # or "each": buy every part on its own
+
 [[printed]]
 section = "drive"
 paths = ["STL/*.stl", "3MF/*.3mf"]                # globs, relative to bom.toml
@@ -213,6 +223,7 @@ is a whole project built this way: the design, the BOM it imports and a four-ste
 | `cad-to-bom link <id> <market> <url> [--price] [--pack] [--currency] [--alt] [--spec k=v]` | Records a listing. |
 | `cad-to-bom verify <id> <listing> approved\|rejected\|unverified [--reason]` | Records whether a listing fits. |
 | `cad-to-bom status todo\|ordered\|have <ids...>` | Sets the status of one or more parts. |
+| `cad-to-bom kit [id] [--order kit\|each]` | Lists kits and their parts, or switches a kit between buying it once and buying each part. |
 | `cad-to-bom import solidcraft design.sc [--dry-run] [--no-stl] [--stl-dir]` | Reads a SolidCraft design's bill of materials into `bom.toml`, printed parts as STLs. |
 | `cad-to-bom guide solidcraft design.sc [-o dir]` | Draws the assembly guide from the design's `Step N: ...` exploded views. |
 | `cad-to-bom import-md BOM.md` | Turns markdown BOM tables (with Qty and Part columns) into `[[parts]]`. |

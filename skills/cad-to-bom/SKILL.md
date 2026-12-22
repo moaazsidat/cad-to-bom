@@ -19,6 +19,7 @@ costs. The person reviews it all in a local page. You propose; they approve.
 | Start a BOM for a project | `cad-to-bom init <dir>`, or `cad-to-bom import-md BOM.md` | [bom.toml](references/bom-toml.md) |
 | Add printed parts | `[[printed]]` globs over the CAD's STL/3MF exports | [Printed parts](references/printed-parts.md) |
 | Find and record listings | `cad-to-bom search`, then `cad-to-bom link` | [Sourcing](references/sourcing.md) |
+| Several parts from one kit or assortment | `kit = "<id>"` on each part, a `[[kits]]` entry; `cad-to-bom kit` | [bom.toml](references/bom-toml.md) |
 | Check a substitute or a listing's specs | `cad-to-bom list --listings --json` | [Specs and review](references/specs-and-review.md) |
 | What's left to buy, and the cost | `cad-to-bom summary --currency <CUR>` | [Costs and currencies](references/costs-and-currencies.md) |
 | A SolidCraft design (`.sc`): BOM, printed parts, steps | `cad-to-bom import solidcraft`, `cad-to-bom guide solidcraft` | [SolidCraft](references/solidcraft.md) |

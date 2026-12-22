@@ -80,7 +80,10 @@ def cmd_list(a):
             continue
         c = (d["cost"] or {}).get("line")
         flag = " !review" if d.get("flags", {}).get("review") else ""
-        print(f"{d['status']:8} {str(d['qty']):>6}  {d['name'][:60]:60} {_money(c, cur):>14}  {d['id']}{flag}")
+        k = d.get("kit")
+        kit = f" [kit {k['id']}" + (", bought each]" if k["order"] == "each" else "]") if k else ""
+        money = "shared" if (d["cost"] or {}).get("shared") else _money(c, cur)
+        print(f"{d['status']:8} {str(d['qty']):>6}  {d['name'][:60]:60} {money:>14}  {d['id']}{kit}{flag}")
         if a.listings:
             for l in d.get("listings", []):
                 diffs = ", ".join(f"{x['key']}: want {x['want']}, got {x['got'] if x['got'] is not None else '?'}" for x in l["diffs"])
@@ -106,8 +109,12 @@ def cmd_summary(a):
 
 def cmd_search(a):
     r = _project(a).report()
-    for d in r["items"]:
-        if d["kind"] != "bought" or (a.ids and d["id"] not in a.ids) or (not a.ids and d["listings"]):
+    # a part bought as a kit is searched for as the kit
+    kitted = {d["id"]: d["kit"]["id"] for d in r["items"] if d.get("kit") and d["kit"]["order"] == "kit"}
+    ids = {kitted.get(i, i) for i in a.ids}
+    rows = [d for d in r["items"] if d["id"] not in kitted] + [k for k in r["kits"] if k["order"] == "kit"]
+    for d in rows:
+        if d["kind"] not in ("bought", "kit") or (ids and d["id"] not in ids) or (not ids and d["listings"]):
             continue
         for m, u in d["search_urls"].items():
             if u and (not a.market or m == a.market):
@@ -143,6 +150,23 @@ def cmd_status(a):
     for i in a.ids:
         pr.update(i, {"status": a.status})
     print(f"{len(a.ids)} set to {a.status}")
+
+
+def cmd_kit(a):
+    pr = _project(a)
+    if a.order:
+        if not a.id:
+            sys.exit("cad-to-bom: kit --order needs a kit id")
+        pr.update(a.id, {"order": a.order})
+    r = pr.report(a.currency)
+    for k in r["kits"]:
+        if a.id and a.id != k["id"] and a.id not in k["parts"]:
+            continue
+        names = {d["id"]: d["name"] for d in r["items"]}
+        how = "bought as the kit" if k["order"] == "kit" else "parts bought each"
+        print(f"{k['id']}: {k['name']} ({how}) {k['status']:8} {_money((k['cost'] or {}).get('line'), r['currency'])}")
+        for i in k["parts"]:
+            print(f"  {i}  {names[i]}")
 
 
 def cmd_import_md(a):
@@ -355,6 +379,10 @@ def main(argv=None):
     s = p("status", cmd_status, "set status: todo, ordered or have")
     s.add_argument("status", choices=STATUSES)
     s.add_argument("ids", nargs="+")
+    s = p("kit", cmd_kit, "list kits (one purchase that supplies several parts), or switch one between buying the kit and buying each part")
+    s.add_argument("id", nargs="?", help="a kit, or a part in it")
+    s.add_argument("--order", choices=("kit", "each"), help="kit: buy the one kit for all its parts; each: buy every part on its own")
+    s.add_argument("--currency")
     s = p("import-md", cmd_import_md, "convert markdown BOM tables to [[parts]] TOML (printed to stdout)", config=False)
     s.add_argument("file")
     s = p("assemble", cmd_assemble, "the kit to collect and the assembly steps, from the guide the CAD wrote")
