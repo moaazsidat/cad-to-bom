@@ -5,6 +5,8 @@ All notable changes to cad-to-bom. Versions follow [semver](https://semver.org);
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-21
+
 ### Added
 - Kits: one purchase that supplies several parts, such as a spring assortment. Each part keeps its own line and
   specs and points at a `[[kits]]` entry with `kit = "<id>"`; the kit's listings, price and status are shared,
